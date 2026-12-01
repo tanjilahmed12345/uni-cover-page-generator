@@ -1,7 +1,7 @@
 import React from 'react';
 import type { LayoutProps } from '../types';
 import { CourseBlock, DateBlock, DocType, Hair, LogoTile, Party, ProjectTitle, UniversityName } from './parts';
-import { derive } from './helpers';
+import { derive, withAlpha } from './helpers';
 
 const HERO_H = 505;
 const PAD_X = 56;
@@ -38,10 +38,20 @@ export const ModernHero: React.FC<LayoutProps> = (p) => {
           overflow: 'hidden',
         }}
       >
-        <svg aria-hidden="true" width={300} height={300} viewBox="0 0 300 300" style={{ position: 'absolute', top: -120, right: -110 }}>
-          <circle cx="150" cy="150" r="150" fill={palette.accent} />
-          <circle cx="150" cy="150" r="104" fill="none" stroke={palette.primary} strokeOpacity="0.35" strokeWidth="2" />
-        </svg>
+        <div aria-hidden="true" style={{ position: 'absolute', top: -120, right: -110, width: 300, height: 300, borderRadius: '50%', background: palette.accent }} />
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            top: -74,
+            right: -64,
+            width: 208,
+            height: 208,
+            boxSizing: 'border-box',
+            borderRadius: '50%',
+            border: `2px solid ${withAlpha(palette.primary, 0.35)}`,
+          }}
+        />
 
         <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 540 }}>
           {d.hasUni && <UniversityName p={p} color={palette.onPrimary} size={21} width={540} maxLines={2} charWidth={0.6} />}
@@ -61,8 +71,14 @@ export const ModernHero: React.FC<LayoutProps> = (p) => {
         maxSize={104}
         pad={14}
         radius={22}
-        shadow
-        style={{ position: 'absolute', right: PAD_X, top: HERO_H, transform: 'translateY(-50%)' }}
+        style={{
+          position: 'absolute',
+          right: PAD_X,
+          top: HERO_H,
+          transform: 'translateY(-50%)',
+          border: `1px solid ${withAlpha(palette.ink, 0.1)}`,
+          borderBottom: `4px solid ${withAlpha(palette.ink, 0.14)}`,
+        }}
       />
 
       <div

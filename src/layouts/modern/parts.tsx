@@ -126,9 +126,8 @@ export const LogoTile: React.FC<{
   maxSize?: number;
   pad?: number;
   radius?: number;
-  shadow?: boolean;
   style?: React.CSSProperties;
-}> = ({ p, maxSize = 100, pad = 12, radius = 16, shadow = false, style }) => {
+}> = ({ p, maxSize = 100, pad = 12, radius = 16, style }) => {
   if (!derive(p).hasLogo) return null;
   return (
     <div
@@ -139,7 +138,6 @@ export const LogoTile: React.FC<{
         display: 'inline-flex',
         alignSelf: 'flex-start',
         flexShrink: 0,
-        boxShadow: shadow ? '0 10px 28px rgba(10, 16, 30, 0.18)' : undefined,
         ...style,
       }}
     >

@@ -1,7 +1,7 @@
 import React from 'react';
 import type { LayoutProps } from '../types';
 import { CourseBlock, DateBlock, DocType, Hair, Label, LogoTile, Party, ProjectTitle, UniversityName } from './parts';
-import { derive } from './helpers';
+import { derive, withAlpha } from './helpers';
 
 const SIDEBAR_W = 270;
 const SIDE_PAD = 30;
@@ -36,20 +36,22 @@ export const ModernSidebar: React.FC<LayoutProps> = (p) => {
           overflow: 'hidden',
         }}
       >
-        <svg
-          aria-hidden="true"
-          data-allow-overflow
-          width={SIDEBAR_W}
-          height={420}
-          viewBox={`0 0 ${SIDEBAR_W} 420`}
-          style={{ position: 'absolute', left: 0, bottom: 0 }}
-        >
-          <g fill="none" stroke={palette.onPrimary} strokeOpacity="0.16" strokeWidth="1.5">
-            <circle cx="20" cy="420" r="150" />
-            <circle cx="20" cy="420" r="210" />
-            <circle cx="20" cy="420" r="270" />
-          </g>
-        </svg>
+        {[150, 210, 270].map((r) => (
+          <div
+            key={r}
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              left: 20 - r,
+              bottom: -r,
+              width: r * 2,
+              height: r * 2,
+              boxSizing: 'border-box',
+              borderRadius: '50%',
+              border: `1.5px solid ${withAlpha(palette.onPrimary, 0.16)}`,
+            }}
+          />
+        ))}
         <div style={{ position: 'absolute', top: 0, right: 0, bottom: 0, width: 8, background: palette.accent }} />
 
         <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 26, minHeight: 0 }}>
