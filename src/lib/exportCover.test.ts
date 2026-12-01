@@ -16,7 +16,7 @@ import { getPalette } from '@/layouts/palettes';
 import { getFontPair } from '@/layouts/fonts';
 import { DEFAULT_COVER_DATA, DEFAULT_OVERRIDES, DEFAULT_VISIBILITY } from '@/constants/cover-page';
 import type { CoverCanvasProps } from '@/layouts/CoverCanvas';
-import { PIN_FONT_SIZE_ATTR } from '@/lib/embedFonts';
+import { PIN_FONT_SIZE_ATTR, PIN_WIDTH_ATTR } from '@/lib/embedFonts';
 import { CAPTURE_TIMEOUT_MS, canvasToPdf, exportImage, isBlankCanvas, renderCoverToCanvas, safeFileName, withTimeout } from './exportCover';
 
 describe('safeFileName', () => {
@@ -139,10 +139,11 @@ describe('renderCoverToCanvas', () => {
     expect(options.fontEmbedCSS).toContain(`[${PIN_FONT_SIZE_ATTR}=`);
     expect(options.fontEmbedCSS).toContain('{font-size:');
     expect(options.fontEmbedCSS).toContain('!important}');
+    // (Width rules need real layout; jsdom has none, so those are covered in embedFonts.test.ts.)
     // Elements carry the size stamp while html-to-image clones them, and the stamps are gone afterwards.
     expect(stampedDuringCapture).toBeGreaterThan(0);
     expect((node as HTMLElement).hasAttribute(PIN_FONT_SIZE_ATTR)).toBe(false);
-    expect((node as HTMLElement).querySelectorAll(`[${PIN_FONT_SIZE_ATTR}]`)).toHaveLength(0);
+    expect((node as HTMLElement).querySelectorAll(`[${PIN_FONT_SIZE_ATTR}], [${PIN_WIDTH_ATTR}]`)).toHaveLength(0);
     expect(html2canvasMock).not.toHaveBeenCalled();
     // The offscreen host is removed again.
     expect(document.querySelector('[data-cover-canvas]')).toBeNull();

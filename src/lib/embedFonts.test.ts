@@ -7,7 +7,10 @@ import {
   parseFontFaces,
   parseUnicodeRange,
   PIN_FONT_SIZE_ATTR,
+  PIN_WIDTH_ATTR,
+  PIN_WIDTH_SLACK_PX,
   pinFontSizes,
+  pinTextWidths,
   selectFaces,
 } from './embedFonts';
 
@@ -164,6 +167,41 @@ describe('pinFontSizes', () => {
     unpin();
     expect(root.querySelectorAll(`[${PIN_FONT_SIZE_ATTR}]`)).toHaveLength(0);
     expect(root.hasAttribute(PIN_FONT_SIZE_ATTR)).toBe(false);
+    root.remove();
+  });
+});
+
+describe('pinTextWidths', () => {
+  const build = () => {
+    const root = document.createElement('div');
+    const line = document.createElement('p');
+    line.style.width = '261.672px';
+    line.textContent = 'Course Title: Software Engineering';
+    const wrapper = document.createElement('div');
+    wrapper.style.width = '300px';
+    const empty = document.createElement('p');
+    empty.style.width = '100px';
+    empty.textContent = '   ';
+    const auto = document.createElement('span');
+    auto.textContent = 'inline text without a px width';
+    wrapper.append(empty);
+    root.append(line, wrapper, auto);
+    document.body.appendChild(root);
+    return { root, line, wrapper, empty, auto };
+  };
+
+  it('widens only blocks that hold text, by the slack, with an !important rule keyed to a stamp', () => {
+    const { root, line, wrapper, empty, auto } = build();
+    const { css, unpin } = pinTextWidths(root);
+    const idx = line.getAttribute(PIN_WIDTH_ATTR);
+    expect(idx).not.toBeNull();
+    const expected = Number((261.672 + PIN_WIDTH_SLACK_PX).toFixed(3));
+    expect(css.split('\n')).toEqual([`[${PIN_WIDTH_ATTR}="${idx}"]{width:${expected}px!important}`]);
+    expect(wrapper.hasAttribute(PIN_WIDTH_ATTR)).toBe(false); // holds no text itself
+    expect(empty.hasAttribute(PIN_WIDTH_ATTR)).toBe(false); // whitespace only
+    expect(auto.hasAttribute(PIN_WIDTH_ATTR)).toBe(false); // computed width is not a px value
+    unpin();
+    expect(root.querySelectorAll(`[${PIN_WIDTH_ATTR}]`)).toHaveLength(0);
     root.remove();
   });
 });

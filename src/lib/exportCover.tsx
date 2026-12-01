@@ -7,7 +7,7 @@ import { CoverCanvas, type CoverCanvasProps } from '@/layouts/CoverCanvas';
 import { A4_HEIGHT, A4_HEIGHT_MM, A4_WIDTH, A4_WIDTH_MM } from '@/layouts/constants';
 import { primaryFamily } from '@/layouts/fonts';
 import { EXPORT_SCALE } from '@/constants/cover-page';
-import { buildFontEmbedCSS, collectFontFamilies, pinFontSizes } from '@/lib/embedFonts';
+import { buildFontEmbedCSS, collectFontFamilies, pinFontSizes, pinTextWidths } from '@/lib/embedFonts';
 
 export type ImageFormat = 'png' | 'jpg' | 'webp';
 
@@ -102,15 +102,21 @@ export function isBlankCanvas(canvas: HTMLCanvasElement): boolean {
  */
 async function captureWithForeignObject(node: HTMLElement, props: CoverCanvasProps): Promise<HTMLCanvasElement> {
   const fontCSS = await buildFontEmbedCSS(collectFontFamilies(node), node.textContent ?? '');
-  // html-to-image shrinks every font-size by up to 1.1px; pin the real sizes (see pinFontSizes).
-  const { css: sizeCSS, unpin } = pinFontSizes(node);
+  // html-to-image shrinks every font-size by up to 1.1px and bakes slightly too narrow text-block
+  // widths; pin the real sizes and widen the widths a hair (see pinFontSizes, pinTextWidths).
+  const sizes = pinFontSizes(node);
+  const widths = pinTextWidths(node);
+  const unpin = () => {
+    sizes.unpin();
+    widths.unpin();
+  };
   try {
     const options = {
       pixelRatio: EXPORT_SCALE,
       width: A4_WIDTH,
       height: A4_HEIGHT,
       backgroundColor: props.palette.paper,
-      fontEmbedCSS: `${fontCSS}\n${sizeCSS}`,
+      fontEmbedCSS: `${fontCSS}\n${sizes.css}\n${widths.css}`,
     };
     // WebKit often paints the first foreignObject draw without its images/fonts; a throw-away first
     // pass warms its caches (known html-to-image workaround).

@@ -114,6 +114,34 @@ export function pinFontSizes(root: HTMLElement): { css: string; unpin: () => voi
   return { css, unpin: () => stamped.forEach((el) => el.removeAttribute(PIN_FONT_SIZE_ATTR)) };
 }
 
+/** Attribute stamped on text blocks while their width is pinned for an export (value: unique index). */
+export const PIN_WIDTH_ATTR = 'data-export-w';
+
+/** Slack added to a pinned width: more than the 1/64 px layout unit, far below anything visible. */
+export const PIN_WIDTH_SLACK_PX = 0.03;
+
+/**
+ * html-to-image also bakes each element's computed `width` into the clone as a fixed px value. The
+ * computed value is rounded to 3 decimals, so a block that was sized to its own text (for instance a
+ * centred "Course Title: Software Engineering" line) ends up a hair narrower than the text and wraps
+ * its last word in the export although it fits in the browser. Give every block that directly holds
+ * text a `!important` width rule that is `PIN_WIDTH_SLACK_PX` wider than the baked one. Elements are
+ * stamped with a unique index (their widths differ); `unpin` removes the stamps again.
+ */
+export function pinTextWidths(root: HTMLElement): { css: string; unpin: () => void } {
+  const rules: string[] = [];
+  const stamped: Element[] = [];
+  Array.from(root.querySelectorAll('*')).forEach((el, i) => {
+    const holdsText = Array.from(el.childNodes).some((n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim() !== '');
+    const width = getComputedStyle(el).width;
+    if (!holdsText || !/^[\d.]+px$/.test(width)) return;
+    el.setAttribute(PIN_WIDTH_ATTR, String(i));
+    stamped.push(el);
+    rules.push(`[${PIN_WIDTH_ATTR}="${i}"]{width:${Number((parseFloat(width) + PIN_WIDTH_SLACK_PX).toFixed(3))}px!important}`);
+  });
+  return { css: rules.join('\n'), unpin: () => stamped.forEach((el) => el.removeAttribute(PIN_WIDTH_ATTR)) };
+}
+
 // Module-level caches: the stylesheet text and the font files do not change within a session, so a
 // second export (or another layout using the same fonts) is instant. Failed fetches are evicted.
 const cssCache = new Map<string, Promise<string>>();
