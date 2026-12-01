@@ -4,7 +4,7 @@ import type { FieldItem } from '../shared/party';
 import { Logo } from '../shared/Logo';
 import { buildSubmittedBy, buildSubmittedTo } from '../shared/party';
 import { textStyle } from '../shared/text';
-import { caps, itemText, logoShows, monogramOf, PAGE_WIDTH } from './common';
+import { caps, track, itemText, logoShows, monogramOf, PAGE_WIDTH } from './common';
 
 const PAD_X = 80;
 const CONTENT_WIDTH = PAGE_WIDTH - PAD_X * 2;
@@ -97,7 +97,7 @@ export const Monogram: React.FC<LayoutProps> = ({ data, visibility: v, palette, 
                   fontFamily: fonts.heading,
                   fontSize: initialsSize(Array.from(initials).length),
                   fontWeight: 400,
-                  letterSpacing: '0.02em',
+                  ...track(initials, '0.02em'),
                   lineHeight: 1,
                   paddingLeft: '0.02em',
                 }}
@@ -112,7 +112,7 @@ export const Monogram: React.FC<LayoutProps> = ({ data, visibility: v, palette, 
             style={{
               margin: 0,
               color: palette.primary,
-              letterSpacing: '0.01em',
+              ...track(data.universityName, '0.01em'),
               ...textStyle(data.universityName, overrides.universityName, fonts, {
                 size: 30,
                 family: 'heading',
@@ -141,7 +141,7 @@ export const Monogram: React.FC<LayoutProps> = ({ data, visibility: v, palette, 
         }}
       >
         {v.documentType && (
-          <p style={{ ...caps(palette, 12.5, '0.26em'), margin: 0, color: palette.primary, overflowWrap: 'anywhere' }}>{data.documentType}</p>
+          <p style={{ ...caps(palette, 12.5, '0.26em', data.documentType), margin: 0, color: palette.primary, overflowWrap: 'anywhere' }}>{data.documentType}</p>
         )}
         {v.projectTitle && (
           <h2

@@ -4,7 +4,7 @@ import type { FieldItem } from '../shared/party';
 import { Logo } from '../shared/Logo';
 import { buildSubmittedBy, buildSubmittedTo } from '../shared/party';
 import { fitFontSize, textStyle } from '../shared/text';
-import { caps, labelOf, logoShows, PAGE_WIDTH } from './common';
+import { caps, track, labelOf, logoShows, PAGE_WIDTH } from './common';
 
 const PAD_X = 56;
 const CONTENT_WIDTH = PAGE_WIDTH - PAD_X * 2;
@@ -128,8 +128,7 @@ export const AssignmentSheet: React.FC<LayoutProps> = ({ data, visibility: v, pa
               fontSize: typeSize,
               fontWeight: 600,
               lineHeight: 1.15,
-              letterSpacing: '0.08em',
-              textTransform: 'uppercase',
+              ...track(data.documentType, '0.08em', true),
               color: palette.primary,
               overflowWrap: 'anywhere',
               padding: '14px 0',

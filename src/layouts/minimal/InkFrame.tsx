@@ -4,7 +4,7 @@ import type { FieldItem } from '../shared/party';
 import { Logo } from '../shared/Logo';
 import { buildSubmittedBy, buildSubmittedTo } from '../shared/party';
 import { textStyle } from '../shared/text';
-import { caps, itemText, logoShows } from './common';
+import { caps, track, itemText, logoShows } from './common';
 
 const FRAME_INSET = 30;
 const FRAME_WIDTH = 8;
@@ -71,7 +71,7 @@ export const InkFrame: React.FC<LayoutProps> = ({ data, visibility: v, palette, 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <Logo logo={logo} visible={showLogo} maxSize={64} style={{ marginBottom: 6 }} />
             {v.documentType && (
-              <p style={{ ...caps(palette, 12.5, '0.22em'), margin: 0, color: palette.primary, overflowWrap: 'anywhere' }}>{data.documentType}</p>
+              <p style={{ ...caps(palette, 12.5, '0.22em', data.documentType), margin: 0, color: palette.primary, overflowWrap: 'anywhere' }}>{data.documentType}</p>
             )}
             {v.universityName && (
               <h1
@@ -98,7 +98,7 @@ export const InkFrame: React.FC<LayoutProps> = ({ data, visibility: v, palette, 
               style={{
                 margin: '58px 0 0',
                 color: palette.primary,
-                letterSpacing: '-0.01em',
+                ...track(data.projectTitle, '-0.01em'),
                 ...textStyle(data.projectTitle, overrides.projectTitle, fonts, {
                   size: 48,
                   family: 'heading',

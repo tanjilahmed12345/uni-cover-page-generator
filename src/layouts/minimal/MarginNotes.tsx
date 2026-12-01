@@ -4,7 +4,7 @@ import type { FieldItem } from '../shared/party';
 import { Logo } from '../shared/Logo';
 import { buildSubmittedBy, buildSubmittedTo } from '../shared/party';
 import { textStyle } from '../shared/text';
-import { caps, itemText, logoShows, PAGE_WIDTH } from './common';
+import { caps, track, itemText, logoShows, PAGE_WIDTH } from './common';
 
 const PAD_X = 64;
 const LABEL_WIDTH = 124;
@@ -81,14 +81,14 @@ export const MarginNotes: React.FC<LayoutProps> = ({ data, visibility: v, palett
           </div>
           <div style={{ minWidth: 0 }}>
             {v.documentType && (
-              <p style={{ ...caps(palette, 12.5, '0.2em'), margin: '0 0 10px', color: palette.primary, overflowWrap: 'anywhere' }}>{data.documentType}</p>
+              <p style={{ ...caps(palette, 12.5, '0.2em', data.documentType), margin: '0 0 10px', color: palette.primary, overflowWrap: 'anywhere' }}>{data.documentType}</p>
             )}
             {v.universityName && (
               <h1
                 style={{
                   margin: 0,
                   color: palette.ink,
-                  letterSpacing: '-0.015em',
+                  ...track(data.universityName, '-0.015em'),
                   ...textStyle(data.universityName, overrides.universityName, fonts, {
                     size: 30,
                     family: 'heading',
@@ -118,7 +118,7 @@ export const MarginNotes: React.FC<LayoutProps> = ({ data, visibility: v, palett
             style={{
               margin: 0,
               color: palette.ink,
-              letterSpacing: '-0.02em',
+              ...track(data.projectTitle, '-0.02em'),
               ...textStyle(data.projectTitle, overrides.projectTitle, fonts, {
                 size: 46,
                 family: 'heading',

@@ -3,7 +3,7 @@ import type { LayoutProps } from '../types';
 import { Logo } from '../shared/Logo';
 import { buildSubmittedBy, buildSubmittedTo } from '../shared/party';
 import { textStyle } from '../shared/text';
-import { caps, formatMonthYear, headingRoom, logoShows, PAGE_WIDTH } from './common';
+import { caps, track, formatMonthYear, headingRoom, logoShows, PAGE_WIDTH } from './common';
 
 const PAD_X = 84;
 const CONTENT_WIDTH = PAGE_WIDTH - PAD_X * 2;
@@ -43,7 +43,7 @@ export const ThesisTitlePage: React.FC<LayoutProps> = ({ data, visibility: v, pa
     >
       {hasTop ? (
         <header style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', minHeight: 0 }}>
-          {v.documentType && <p style={{ ...caps(palette, 14, '0.28em'), margin: 0, color: palette.primary, overflowWrap: 'anywhere' }}>{data.documentType}</p>}
+          {v.documentType && <p style={{ ...caps(palette, 14, '0.28em', data.documentType), margin: 0, color: palette.primary, overflowWrap: 'anywhere' }}>{data.documentType}</p>}
           {hasCourse && (
             <p style={text(15, { marginTop: 8, color: palette.muted })}>
               {v.courseCode && data.courseCode}
@@ -116,8 +116,7 @@ export const ThesisTitlePage: React.FC<LayoutProps> = ({ data, visibility: v, pa
               style={{
                 margin: 0,
                 color: palette.primary,
-                letterSpacing: '0.1em',
-                textTransform: 'uppercase',
+                ...track(data.universityName, '0.1em', true),
                 ...textStyle(data.universityName, overrides.universityName, fonts, {
                   size: 21,
                   family: 'heading',

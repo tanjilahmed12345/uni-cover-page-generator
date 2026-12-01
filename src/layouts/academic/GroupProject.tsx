@@ -3,7 +3,7 @@ import type { LayoutProps } from '../types';
 import { Logo } from '../shared/Logo';
 import { buildSubmittedBy, buildSubmittedTo } from '../shared/party';
 import { textStyle } from '../shared/text';
-import { caps, cellStyle, columnShares, headCellStyle, headingRoom, labelOf, logoShows, PAGE_WIDTH } from './common';
+import { caps, cellStyle, columnShares, headCellStyle, headingRoom, labelOf, rowStyle, tableStyle, logoShows, PAGE_WIDTH } from './common';
 
 const PAD_X = 56;
 const CONTENT_WIDTH = PAGE_WIDTH - PAD_X * 2;
@@ -21,11 +21,10 @@ export const GroupProject: React.FC<LayoutProps> = ({ data, visibility: v, palet
   const hasCourse = v.courseCode || v.courseTitle;
   const hasSide = hasCourse || to.length > 0 || v.submissionDate;
   const hasHeader = showLogo || v.universityName || v.documentType;
-  const titleWidth = hasSide ? CONTENT_WIDTH - SIDE_WIDTH - GAP : CONTENT_WIDTH;
+  const titleWidth = (hasSide ? CONTENT_WIDTH - SIDE_WIDTH - GAP : CONTENT_WIDTH) - 28;
 
-  const shares = columnShares(by);
-  // Narrow "#" column in front of the member columns (percent widths keep the table fixed-layout friendly).
-  const indexShare = 6;
+  // "#" column plus one column per visible field, as grid tracks.
+  const columns = ['minmax(0, 6fr)', ...columnShares(by).map((share) => `minmax(0, ${(share * 94) / 100}fr)`)].join(' ');
 
   const sideLabel: React.CSSProperties = { ...caps(palette, 11.5, '0.16em'), margin: '0 0 6px', color: palette.primary };
   const side = (children: React.ReactNode, key: string, border = false) => (
@@ -43,7 +42,6 @@ export const GroupProject: React.FC<LayoutProps> = ({ data, visibility: v, palet
         padding: `52px ${PAD_X}px 56px`,
         display: 'flex',
         flexDirection: 'column',
-        justifyContent: 'space-between',
         gap: 28,
         textAlign: 'left',
       }}
@@ -53,7 +51,7 @@ export const GroupProject: React.FC<LayoutProps> = ({ data, visibility: v, palet
           <Logo logo={logo} visible={showLogo} maxSize={84} />
           <div style={{ minWidth: 0, flex: 1 }}>
             {v.documentType && (
-              <p style={{ ...caps(palette, 13, '0.2em'), margin: '0 0 6px', color: palette.secondary, overflowWrap: 'anywhere' }}>{data.documentType}</p>
+              <p style={{ ...caps(palette, 13, '0.2em', data.documentType), margin: '0 0 6px', color: palette.secondary, overflowWrap: 'anywhere' }}>{data.documentType}</p>
             )}
             {v.universityName && (
               <h1
@@ -76,130 +74,120 @@ export const GroupProject: React.FC<LayoutProps> = ({ data, visibility: v, palet
             )}
           </div>
         </header>
-      ) : (
-        <span />
-      )}
+      ) : null}
 
-      {(v.projectTitle || hasSide) && (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: v.projectTitle && hasSide ? `minmax(0, 1fr) ${SIDE_WIDTH}px` : 'minmax(0, 1fr)',
-            columnGap: GAP,
-            alignItems: 'start',
-            minHeight: 0,
-          }}
-        >
-          {v.projectTitle && (
-            <div style={{ minWidth: 0 }}>
-              <p style={{ ...caps(palette, 12, '0.2em'), margin: '0 0 12px' }}>Project title</p>
-              <h2
+      <main style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 56 }}>
+        {(v.projectTitle || hasSide) && (
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: v.projectTitle && hasSide ? `minmax(0, 1fr) ${SIDE_WIDTH}px` : 'minmax(0, 1fr)',
+              columnGap: GAP,
+              alignItems: 'start',
+              minHeight: 0,
+            }}
+          >
+            {v.projectTitle && (
+              <div style={{ minWidth: 0, borderLeft: `6px solid ${palette.accent}`, paddingLeft: 22 }}>
+                <p style={{ ...caps(palette, 12, '0.2em'), margin: '0 0 12px' }}>Project title</p>
+                <h2
+                  style={{
+                    margin: 0,
+                    color: palette.primary,
+                    ...textStyle(data.projectTitle, overrides.projectTitle, fonts, {
+                      size: 50,
+                      family: 'heading',
+                      weight: 700,
+                      width: titleWidth,
+                      maxLines: 9,
+                      maxHeight: 420,
+                      charWidth: 0.58,
+                    }),
+                    ...headingRoom,
+                  }}
+                >
+                  {data.projectTitle}
+                </h2>
+              </div>
+            )}
+            {hasSide && (
+              <aside
                 style={{
-                  margin: 0,
-                  color: palette.primary,
-                  ...textStyle(data.projectTitle, overrides.projectTitle, fonts, {
-                    size: 40,
-                    family: 'heading',
-                    weight: 700,
-                    width: titleWidth,
-                    maxLines: 9,
-                    maxHeight: 400,
-                    charWidth: 0.58,
-                  }),
-                  ...headingRoom,
+                  minWidth: 0,
+                  boxSizing: 'border-box',
+                  background: palette.paperAlt,
+                  borderTop: `4px solid ${palette.accent}`,
+                  padding: '18px 18px 20px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 16,
                 }}
               >
-                {data.projectTitle}
-              </h2>
-            </div>
-          )}
-          {hasSide && (
-            <aside
-              style={{
-                minWidth: 0,
-                boxSizing: 'border-box',
-                background: palette.paperAlt,
-                borderTop: `4px solid ${palette.accent}`,
-                padding: '18px 18px 20px',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 16,
-              }}
-            >
-              {hasCourse &&
-                side(
-                  <>
-                    <p style={sideLabel}>Course</p>
-                    {v.courseCode && <p style={{ margin: 0, fontSize: 17, fontWeight: 700, color: palette.ink, overflowWrap: 'anywhere' }}>{data.courseCode}</p>}
-                    {v.courseTitle && <p style={{ margin: 0, fontSize: 14.5, color: palette.ink, overflowWrap: 'anywhere' }}>{data.courseTitle}</p>}
-                  </>,
-                  'course',
-                )}
-              {to.length > 0 &&
-                side(
-                  <>
-                    <p style={sideLabel}>Supervisor</p>
-                    {to.map((item) => (
-                      <p
-                        key={item.key}
-                        style={{ margin: 0, fontSize: item.isName ? 15.5 : 14, fontWeight: item.isName ? 600 : 400, lineHeight: 1.45, color: palette.ink, overflowWrap: 'anywhere' }}
-                      >
-                        {item.value}
-                      </p>
-                    ))}
-                  </>,
-                  'to',
-                  hasCourse,
-                )}
-              {v.submissionDate &&
-                side(
-                  <>
-                    <p style={sideLabel}>Date</p>
-                    <p style={{ margin: 0, fontSize: 15, fontWeight: 600, color: palette.ink }}>{data.submissionDate}</p>
-                  </>,
-                  'date',
-                  options.dateBorder,
-                )}
-            </aside>
-          )}
-        </div>
-      )}
+                {hasCourse &&
+                  side(
+                    <>
+                      <p style={sideLabel}>Course</p>
+                      {v.courseCode && <p style={{ margin: 0, fontSize: 17, fontWeight: 700, color: palette.ink, overflowWrap: 'anywhere' }}>{data.courseCode}</p>}
+                      {v.courseTitle && <p style={{ margin: 0, fontSize: 14.5, color: palette.ink, overflowWrap: 'anywhere' }}>{data.courseTitle}</p>}
+                    </>,
+                    'course',
+                  )}
+                {to.length > 0 &&
+                  side(
+                    <>
+                      <p style={sideLabel}>Supervisor</p>
+                      {to.map((item) => (
+                        <p
+                          key={item.key}
+                          style={{ margin: 0, fontSize: item.isName ? 15.5 : 14, fontWeight: item.isName ? 600 : 400, lineHeight: 1.45, color: palette.ink, overflowWrap: 'anywhere' }}
+                        >
+                          {item.value}
+                        </p>
+                      ))}
+                    </>,
+                    'to',
+                    hasCourse,
+                  )}
+                {v.submissionDate &&
+                  side(
+                    <>
+                      <p style={sideLabel}>Date</p>
+                      <p style={{ margin: 0, fontSize: 15, fontWeight: 600, color: palette.ink }}>{data.submissionDate}</p>
+                    </>,
+                    'date',
+                    options.dateBorder,
+                  )}
+              </aside>
+            )}
+          </div>
+        )}
 
-      {by.length > 0 && (
-        <section style={{ flexShrink: 0 }}>
-          <h3 style={{ ...caps(palette, 12.5, '0.18em'), margin: '0 0 8px', color: palette.primary }}>Submitted by</h3>
-          <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
-            <colgroup>
-              <col style={{ width: `${indexShare}%` }} />
-              {by.map((item, i) => (
-                <col key={item.key} style={{ width: `${shares[i] * ((100 - indexShare) / 100)}%` }} />
-              ))}
-            </colgroup>
-            <thead>
-              <tr>
-                <th scope="col" style={headCellStyle(palette, { padding: '9px 8px', textAlign: 'center', background: palette.primary, color: palette.onPrimary })}>
+        {by.length > 0 && (
+          <section style={{ flexShrink: 0 }}>
+            <h3 style={{ ...caps(palette, 12.5, '0.18em'), margin: '0 0 8px', color: palette.primary }}>Submitted by</h3>
+            <div role="table" aria-label="Group members" style={tableStyle(palette)}>
+              <div role="row" style={rowStyle(columns)}>
+                <div role="columnheader" style={headCellStyle(palette, { padding: '9px 8px', textAlign: 'center', background: palette.primary, color: palette.onPrimary })}>
                   #
-                </th>
+                </div>
                 {by.map((item) => (
-                  <th key={item.key} scope="col" style={headCellStyle(palette, { padding: '9px 12px', background: palette.primary, color: palette.onPrimary })}>
+                  <div key={item.key} role="columnheader" style={headCellStyle(palette, { padding: '9px 12px', background: palette.primary, color: palette.onPrimary })}>
                     {labelOf(item)}
-                  </th>
+                  </div>
                 ))}
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td style={cellStyle(palette, { textAlign: 'center', padding: '12px 8px', fontWeight: 600 })}>1</td>
+              </div>
+              <div role="row" style={rowStyle(columns)}>
+                <div role="cell" style={cellStyle(palette, { textAlign: 'center', padding: '18px 8px', fontWeight: 600 })}>1</div>
                 {by.map((item) => (
-                  <td key={item.key} style={cellStyle(palette, { padding: '12px', fontWeight: item.isName ? 600 : 400, fontSize: item.isName ? 16 : 14.5 })}>
+                  <div key={item.key} role="cell" style={cellStyle(palette, { padding: '18px 12px', fontWeight: item.isName ? 600 : 400, fontSize: item.isName ? 17 : 15 })}>
                     {item.value}
-                  </td>
+                  </div>
                 ))}
-              </tr>
-            </tbody>
-          </table>
-        </section>
-      )}
+              </div>
+            </div>
+          </section>
+        )}
+      </main>
     </div>
   );
 };

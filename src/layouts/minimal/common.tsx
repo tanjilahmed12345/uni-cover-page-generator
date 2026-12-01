@@ -34,11 +34,10 @@ export function monogramOf(name: string): string {
 }
 
 /** Small uppercase letter-spaced label. */
-export function caps(palette: Palette, size = 11, spacing = '0.18em'): React.CSSProperties {
+export function caps(palette: Palette, size = 11, spacing = '0.18em', text?: string): React.CSSProperties {
   return {
     fontSize: size,
-    letterSpacing: spacing,
-    textTransform: 'uppercase',
+    ...track(text, spacing, true),
     fontWeight: 600,
     color: palette.muted,
   };
@@ -47,4 +46,18 @@ export function caps(palette: Palette, size = 11, spacing = '0.18em'): React.CSS
 /** "ID 2018331546" style row text for a party item. */
 export function itemText(item: FieldItem): string {
   return item.label ? `${item.label} ${item.value}` : item.value;
+}
+
+const BENGALI = /[\u0980-\u09FF]/;
+
+/** True when the text contains Bengali letters. */
+export const hasBengali = (text?: string): boolean => !!text && BENGALI.test(text);
+
+/**
+ * Letter-spacing (and optional uppercase) for user-typed text. Bengali conjuncts and vowel signs are
+ * shaped as clusters, so tracking or case transforms must be switched off when Bengali is present.
+ */
+export function track(text: string | undefined, spacing: string, upper = false): React.CSSProperties {
+  if (hasBengali(text)) return {};
+  return { letterSpacing: spacing, ...(upper ? { textTransform: 'uppercase' as const } : {}) };
 }

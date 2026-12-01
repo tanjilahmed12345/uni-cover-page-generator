@@ -3,7 +3,7 @@ import type { LayoutProps } from '../types';
 import { Logo } from '../shared/Logo';
 import { buildSubmittedBy, buildSubmittedTo } from '../shared/party';
 import { textStyle } from '../shared/text';
-import { caps, itemText, logoShows, PAGE_WIDTH } from './common';
+import { caps, track, itemText, logoShows, PAGE_WIDTH } from './common';
 
 const PAD_X = 64;
 const CONTENT_WIDTH = PAGE_WIDTH - PAD_X * 2;
@@ -48,14 +48,14 @@ export const SwissMono: React.FC<LayoutProps> = ({ data, visibility: v, palette,
           {(v.universityName || v.documentType || hasCourse) && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               {v.documentType && (
-                <p style={{ ...caps(palette, 10.5, '0.14em'), margin: 0, color: palette.primary, overflowWrap: 'anywhere' }}>{data.documentType}</p>
+                <p style={{ ...caps(palette, 10.5, '0.14em', data.documentType), margin: 0, color: palette.primary, overflowWrap: 'anywhere' }}>{data.documentType}</p>
               )}
               {v.universityName && (
                 <h1
                   style={{
                     margin: 0,
                     color: palette.ink,
-                    letterSpacing: '-0.01em',
+                    ...track(data.universityName, '-0.01em'),
                     ...textStyle(data.universityName, overrides.universityName, fonts, {
                       size: 16,
                       family: 'heading',
@@ -95,7 +95,7 @@ export const SwissMono: React.FC<LayoutProps> = ({ data, visibility: v, palette,
             style={{
               margin: 0,
               color: palette.primary,
-              letterSpacing: '-0.035em',
+              ...track(data.projectTitle, '-0.035em'),
               ...textStyle(data.projectTitle, overrides.projectTitle, fonts, {
                 size: 84,
                 family: 'heading',

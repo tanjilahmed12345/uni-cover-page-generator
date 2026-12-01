@@ -4,7 +4,7 @@ import type { FieldItem } from '../shared/party';
 import { Logo } from '../shared/Logo';
 import { buildSubmittedBy, buildSubmittedTo } from '../shared/party';
 import { textStyle } from '../shared/text';
-import { caps, itemText, logoShows, PAGE_WIDTH } from './common';
+import { caps, track, itemText, logoShows, PAGE_WIDTH } from './common';
 
 const PAD_X = 92;
 const CONTENT_WIDTH = PAGE_WIDTH - PAD_X * 2;
@@ -59,7 +59,7 @@ export const CenteredAir: React.FC<LayoutProps> = ({ data, visibility: v, palett
             style={{
               margin: 0,
               color: palette.ink,
-              letterSpacing: '0.06em',
+              ...track(data.universityName, '0.06em'),
               ...textStyle(data.universityName, overrides.universityName, fonts, {
                 size: 24,
                 family: 'heading',
@@ -78,7 +78,7 @@ export const CenteredAir: React.FC<LayoutProps> = ({ data, visibility: v, palett
       {hasMiddle && (
         <main style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', minHeight: 0, width: '100%' }}>
           {v.documentType && (
-            <p style={{ ...caps(palette, 12, '0.3em'), margin: 0, overflowWrap: 'anywhere' }}>{data.documentType}</p>
+            <p style={{ ...caps(palette, 12, '0.3em', data.documentType), margin: 0, overflowWrap: 'anywhere' }}>{data.documentType}</p>
           )}
           {v.documentType && v.projectTitle && (
             <div aria-hidden="true" style={{ width: 44, borderTop: `1px solid ${palette.ink}`, margin: '30px 0' }} />
@@ -103,7 +103,7 @@ export const CenteredAir: React.FC<LayoutProps> = ({ data, visibility: v, palett
             </h2>
           )}
           {hasCourse && (
-            <p style={{ ...caps(palette, 12, '0.22em'), margin: v.projectTitle || v.documentType ? '30px 0 0' : 0, overflowWrap: 'anywhere' }}>
+            <p style={{ ...caps(palette, 12, '0.22em', `${data.courseCode} ${data.courseTitle}`), margin: v.projectTitle || v.documentType ? '30px 0 0' : 0, overflowWrap: 'anywhere' }}>
               {v.courseCode && data.courseCode}
               {v.courseCode && v.courseTitle && <span style={{ margin: '0 0.9em' }}>/</span>}
               {v.courseTitle && data.courseTitle}
@@ -125,7 +125,7 @@ export const CenteredAir: React.FC<LayoutProps> = ({ data, visibility: v, palett
         )}
         {v.submissionDate && (
           <div style={options.dateBorder ? { borderTop: `1px solid ${palette.ink}`, paddingTop: 14, minWidth: 180 } : undefined}>
-            <p style={{ ...caps(palette, 12, '0.24em'), margin: 0 }}>{data.submissionDate}</p>
+            <p style={{ ...caps(palette, 12, '0.24em', data.submissionDate), margin: 0 }}>{data.submissionDate}</p>
           </div>
         )}
       </footer>

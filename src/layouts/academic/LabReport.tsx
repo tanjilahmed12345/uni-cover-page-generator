@@ -3,14 +3,12 @@ import type { LayoutProps } from '../types';
 import { Logo } from '../shared/Logo';
 import { buildSubmittedBy, buildSubmittedTo } from '../shared/party';
 import { textStyle } from '../shared/text';
-import { caps, cellStyle, columnShares, headCellStyle, labelOf, logoShows, PAGE_WIDTH } from './common';
+import { caps, cellStyle, columnShares, headCellStyle, labelOf, logoShows, PAGE_WIDTH, rowStyle, tableStyle } from './common';
 
 const PAD_X = 56;
 const CONTENT_WIDTH = PAGE_WIDTH - PAD_X * 2;
 const LABEL_WIDTH = 196;
 const VALUE_WIDTH = CONTENT_WIDTH - LABEL_WIDTH - 32;
-
-const tableStyle: React.CSSProperties = { width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' };
 
 /** Compact, printable lab-report cover: bordered experiment table plus Name / ID / Section tables. */
 export const LabReport: React.FC<LayoutProps> = ({ data, visibility: v, palette, fonts, overrides, logo, options }) => {
@@ -21,14 +19,20 @@ export const LabReport: React.FC<LayoutProps> = ({ data, visibility: v, palette,
   const hasInfo = v.documentType || v.courseCode || v.courseTitle || v.projectTitle || v.submissionDate;
 
   // One column per visible submitted-by field.
-  const shares = columnShares(by);
+  const byColumns = columnShares(by).map((share) => `minmax(0, ${share}fr)`).join(' ');
 
+  const labelColumns = `${LABEL_WIDTH}px minmax(0, 1fr)`;
   const labelCell = (text: string, extra?: React.CSSProperties) => (
-    <th scope="row" style={headCellStyle(palette, { width: LABEL_WIDTH, ...extra })}>
+    <div role="rowheader" style={headCellStyle(palette, extra)}>
       {text}
-    </th>
+    </div>
   );
+  // With the date border on, the date row gets one heavy double rule. The row above drops its own
+  // bottom rule so the two never stack (every rule is drawn once).
   const dateTop = options.dateBorder ? `3px double ${palette.primary}` : undefined;
+  const lastBeforeDate = (['documentType', 'courseCode', 'courseTitle', 'projectTitle'] as const).filter((k) => v[k]).pop();
+  const end = (key: string): React.CSSProperties =>
+    options.dateBorder && v.submissionDate && key === lastBeforeDate ? { borderBottom: 'none' } : {};
 
   return (
     <div
@@ -72,58 +76,58 @@ export const LabReport: React.FC<LayoutProps> = ({ data, visibility: v, palette,
 
       {hasInfo && (
         <section>
-          <table style={tableStyle}>
-            <tbody>
-              {v.documentType && (
-                <tr>
-                  {labelCell('Experiment / Lab No.')}
-                  <td style={cellStyle(palette, { fontFamily: fonts.heading, fontSize: 21, fontWeight: 600, color: palette.primary })}>{data.documentType}</td>
-                </tr>
-              )}
-              {v.courseCode && (
-                <tr>
-                  {labelCell('Course Code')}
-                  <td style={cellStyle(palette, { fontWeight: 600 })}>{data.courseCode}</td>
-                </tr>
-              )}
-              {v.courseTitle && (
-                <tr>
-                  {labelCell('Course Title')}
-                  <td style={cellStyle(palette)}>{data.courseTitle}</td>
-                </tr>
-              )}
-              {v.projectTitle && (
-                <tr>
-                  {labelCell('Title of Experiment')}
-                  <td style={cellStyle(palette, { padding: '14px 14px' })}>
-                    <h2
-                      style={{
-                        margin: 0,
-                        color: palette.ink,
-                        ...textStyle(data.projectTitle, overrides.projectTitle, fonts, {
-                          size: 25,
-                          family: 'heading',
-                          weight: 600,
-                          width: VALUE_WIDTH,
-                          maxLines: 6,
-                          maxHeight: 200,
-                          charWidth: 0.58,
-                        }),
-                      }}
-                    >
-                      {data.projectTitle}
-                    </h2>
-                  </td>
-                </tr>
-              )}
-              {v.submissionDate && (
-                <tr>
-                  {labelCell('Date of Submission', { borderTop: dateTop })}
-                  <td style={cellStyle(palette, { borderTop: dateTop })}>{data.submissionDate}</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+          <div role="table" aria-label="Experiment details" style={tableStyle(palette)}>
+            {v.documentType && (
+              <div role="row" style={rowStyle(labelColumns)}>
+                {labelCell('Experiment / Lab No.', end('documentType'))}
+                <div role="cell" style={cellStyle(palette, { fontFamily: fonts.heading, fontSize: 21, fontWeight: 600, color: palette.primary, ...end('documentType') })}>
+                  {data.documentType}
+                </div>
+              </div>
+            )}
+            {v.courseCode && (
+              <div role="row" style={rowStyle(labelColumns)}>
+                {labelCell('Course Code', end('courseCode'))}
+                <div role="cell" style={cellStyle(palette, { fontWeight: 600, ...end('courseCode') })}>{data.courseCode}</div>
+              </div>
+            )}
+            {v.courseTitle && (
+              <div role="row" style={rowStyle(labelColumns)}>
+                {labelCell('Course Title', end('courseTitle'))}
+                <div role="cell" style={cellStyle(palette, end('courseTitle'))}>{data.courseTitle}</div>
+              </div>
+            )}
+            {v.projectTitle && (
+              <div role="row" style={rowStyle(labelColumns)}>
+                {labelCell('Title of Experiment', end('projectTitle'))}
+                <div role="cell" style={cellStyle(palette, { padding: '14px 14px', ...end('projectTitle') })}>
+                  <h2
+                    style={{
+                      margin: 0,
+                      color: palette.ink,
+                      ...textStyle(data.projectTitle, overrides.projectTitle, fonts, {
+                        size: 25,
+                        family: 'heading',
+                        weight: 600,
+                        width: VALUE_WIDTH,
+                        maxLines: 6,
+                        maxHeight: 200,
+                        charWidth: 0.58,
+                      }),
+                    }}
+                  >
+                    {data.projectTitle}
+                  </h2>
+                </div>
+              </div>
+            )}
+            {v.submissionDate && (
+              <div role="row" style={rowStyle(labelColumns)}>
+                {labelCell('Date of Submission', { borderTop: dateTop })}
+                <div role="cell" style={cellStyle(palette, { borderTop: dateTop })}>{data.submissionDate}</div>
+              </div>
+            )}
+          </div>
         </section>
       )}
 
@@ -132,46 +136,35 @@ export const LabReport: React.FC<LayoutProps> = ({ data, visibility: v, palette,
           {by.length > 0 && (
             <section>
               <h3 style={{ ...caps(palette, 12.5, '0.18em'), margin: '0 0 8px', color: palette.primary }}>Submitted by</h3>
-              <table style={tableStyle}>
-                <colgroup>
-                  {by.map((item, i) => (
-                    <col key={item.key} style={{ width: `${shares[i]}%` }} />
+              <div role="table" aria-label="Submitted by" style={tableStyle(palette)}>
+                <div role="row" style={rowStyle(byColumns)}>
+                  {by.map((item) => (
+                    <div key={item.key} role="columnheader" style={headCellStyle(palette, { padding: '8px 12px' })}>
+                      {labelOf(item)}
+                    </div>
                   ))}
-                </colgroup>
-                <thead>
-                  <tr>
-                    {by.map((item) => (
-                      <th key={item.key} scope="col" style={headCellStyle(palette, { padding: '8px 12px' })}>
-                        {labelOf(item)}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    {by.map((item) => (
-                      <td key={item.key} style={cellStyle(palette, { padding: '12px', fontWeight: item.isName ? 600 : 400, fontSize: item.isName ? 16 : 14.5 })}>
-                        {item.value}
-                      </td>
-                    ))}
-                  </tr>
-                </tbody>
-              </table>
+                </div>
+                <div role="row" style={rowStyle(byColumns)}>
+                  {by.map((item) => (
+                    <div key={item.key} role="cell" style={cellStyle(palette, { padding: '12px', fontWeight: item.isName ? 600 : 400, fontSize: item.isName ? 16 : 14.5 })}>
+                      {item.value}
+                    </div>
+                  ))}
+                </div>
+              </div>
             </section>
           )}
           {to.length > 0 && (
             <section>
               <h3 style={{ ...caps(palette, 12.5, '0.18em'), margin: '0 0 8px', color: palette.primary }}>Submitted to</h3>
-              <table style={tableStyle}>
-                <tbody>
-                  {to.map((item) => (
-                    <tr key={item.key}>
-                      {labelCell(labelOf(item), { padding: '8px 14px' })}
-                      <td style={cellStyle(palette, { padding: '8px 14px', fontWeight: item.isName ? 600 : 400 })}>{item.value}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <div role="table" aria-label="Submitted to" style={tableStyle(palette)}>
+                {to.map((item) => (
+                  <div key={item.key} role="row" style={rowStyle(labelColumns)}>
+                    {labelCell(labelOf(item), { padding: '8px 14px' })}
+                    <div role="cell" style={cellStyle(palette, { padding: '8px 14px', fontWeight: item.isName ? 600 : 400 })}>{item.value}</div>
+                  </div>
+                ))}
+              </div>
             </section>
           )}
         </div>

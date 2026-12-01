@@ -62,12 +62,33 @@ export function formatMonthYear(text: string): string {
   return raw;
 }
 
+/**
+ * Grid "tables". These are div grids with role="table/row/cell" rather than <table> elements:
+ * html2canvas mis-places text inside real table cells, and collapsed borders export doubled. The frame
+ * draws its top and left edges and every cell its right and bottom edges, so each rule is drawn once.
+ */
+export function tableStyle(palette: Palette): React.CSSProperties {
+  return {
+    width: '100%',
+    boxSizing: 'border-box',
+    borderTop: `1px solid ${palette.primary}`,
+    borderLeft: `1px solid ${palette.primary}`,
+  };
+}
+
+/** One row of a grid table; `columns` is a grid-template-columns value. */
+export function rowStyle(columns: string): React.CSSProperties {
+  return { display: 'grid', gridTemplateColumns: columns };
+}
+
 /** Table cell style shared by the table-based layouts. */
 export function cellStyle(palette: Palette, extra?: React.CSSProperties): React.CSSProperties {
   return {
-    border: `1px solid ${palette.primary}`,
+    borderRight: `1px solid ${palette.primary}`,
+    borderBottom: `1px solid ${palette.primary}`,
     padding: '10px 14px',
-    verticalAlign: 'middle',
+    minWidth: 0,
+    boxSizing: 'border-box',
     textAlign: 'left',
     fontSize: 15,
     lineHeight: 1.4,
@@ -90,11 +111,10 @@ export function headCellStyle(palette: Palette, extra?: React.CSSProperties): Re
 }
 
 /** Small uppercase letter-spaced label. */
-export function caps(palette: Palette, size = 12, spacing = '0.16em'): React.CSSProperties {
+export function caps(palette: Palette, size = 12, spacing = '0.16em', text?: string): React.CSSProperties {
   return {
     fontSize: size,
-    letterSpacing: spacing,
-    textTransform: 'uppercase',
+    ...track(text, spacing, true),
     fontWeight: 600,
     color: palette.muted,
   };
@@ -112,4 +132,18 @@ export function columnShares(items: FieldItem[]): number[] {
   const weights = items.map((i) => (i.isName ? 1.9 : i.key === 'submittedById' ? 1.6 : i.key === 'submittedByProgram' ? 1.5 : 1));
   const total = weights.reduce((a, b) => a + b, 0) || 1;
   return weights.map((w) => (w / total) * 100);
+}
+
+const BENGALI = /[\u0980-\u09FF]/;
+
+/** True when the text contains Bengali letters. */
+export const hasBengali = (text?: string): boolean => !!text && BENGALI.test(text);
+
+/**
+ * Letter-spacing (and optional uppercase) for user-typed text. Bengali conjuncts and vowel signs are
+ * shaped as clusters, so tracking or case transforms must be switched off when Bengali is present.
+ */
+export function track(text: string | undefined, spacing: string, upper = false): React.CSSProperties {
+  if (hasBengali(text)) return {};
+  return { letterSpacing: spacing, ...(upper ? { textTransform: 'uppercase' as const } : {}) };
 }

@@ -45,7 +45,7 @@ export const SlideCover: React.FC<LayoutProps> = ({ data, visibility: v, palette
 
   return (
     <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', textAlign: 'left' }}>
-      <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
         {hasBand && (
           <header
             style={{
@@ -63,7 +63,7 @@ export const SlideCover: React.FC<LayoutProps> = ({ data, visibility: v, palette
           >
             <div style={{ minWidth: 0, flex: 1 }}>
               {v.documentType && (
-                <p style={{ ...caps(palette, 14, '0.24em'), margin: '0 0 12px', color: palette.onPrimary, overflowWrap: 'anywhere' }}>{data.documentType}</p>
+                <p style={{ ...caps(palette, 14, '0.24em', data.documentType), margin: '0 0 12px', color: palette.onPrimary, overflowWrap: 'anywhere' }}>{data.documentType}</p>
               )}
               {v.universityName && (
                 <h1
@@ -95,9 +95,10 @@ export const SlideCover: React.FC<LayoutProps> = ({ data, visibility: v, palette
         {hasSlide && (
           <section
             style={{
-              margin: `${hasBand ? 44 : 64}px ${PAD_X}px 0`,
+              // Auto vertical margins centre the card in the space between the band and the footer.
+              margin: `auto ${PAD_X}px`,
               boxSizing: 'border-box',
-              minHeight: 360,
+              minHeight: 430,
               padding: `${SLIDE_PAD}px`,
               background: palette.paperAlt,
               borderLeft: `${SLIDE_BAR}px solid ${palette.accent}`,
@@ -113,7 +114,7 @@ export const SlideCover: React.FC<LayoutProps> = ({ data, visibility: v, palette
                   margin: 0,
                   color: palette.ink,
                   ...textStyle(data.projectTitle, overrides.projectTitle, fonts, {
-                    size: 46,
+                    size: 52,
                     family: 'heading',
                     weight: 600,
                     width: textWidth,
@@ -143,7 +144,7 @@ export const SlideCover: React.FC<LayoutProps> = ({ data, visibility: v, palette
             display: 'grid',
             gridTemplateColumns: `repeat(${footerColumns}, minmax(0, 1fr))`,
             padding: `0 ${PAD_X}px 56px`,
-            marginTop: 28,
+            marginTop: 8,
             flexShrink: 0,
             alignItems: 'start',
           }}

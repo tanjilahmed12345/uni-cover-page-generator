@@ -115,7 +115,7 @@ export const Bilingual: React.FC<LayoutProps> = ({ data, visibility: v, palette,
             {v.documentType && (
               <p
                 style={{
-                  ...caps(palette, 14, '0.2em'),
+                  ...caps(palette, 14, '0.2em', data.documentType),
                   margin: 0,
                   padding: '8px 24px',
                   lineHeight: 1.5,
