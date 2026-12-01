@@ -1,5 +1,22 @@
-import { describe, expect, it } from 'vitest';
-import { safeFileName } from './exportCover';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const toCanvasMock = vi.fn();
+const html2canvasMock = vi.fn();
+const buildFontEmbedCSSMock = vi.fn();
+
+vi.mock('html-to-image', () => ({ toCanvas: (...args: unknown[]) => toCanvasMock(...args) }));
+vi.mock('html2canvas', () => ({ default: (...args: unknown[]) => html2canvasMock(...args) }));
+vi.mock('@/lib/embedFonts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/embedFonts')>()),
+  buildFontEmbedCSS: (...args: unknown[]) => buildFontEmbedCSSMock(...args),
+}));
+
+import { layouts } from '@/layouts/registry';
+import { getPalette } from '@/layouts/palettes';
+import { getFontPair } from '@/layouts/fonts';
+import { DEFAULT_COVER_DATA, DEFAULT_OVERRIDES, DEFAULT_VISIBILITY } from '@/constants/cover-page';
+import type { CoverCanvasProps } from '@/layouts/CoverCanvas';
+import { canvasToPdf, exportImage, isBlankCanvas, renderCoverToCanvas, safeFileName } from './exportCover';
 
 describe('safeFileName', () => {
   it('replaces whitespace with underscores and appends _cover', () => {
@@ -17,5 +34,149 @@ describe('safeFileName', () => {
   it('keeps Bangla text and limits the length', () => {
     expect(safeFileName('বাংলা শিরোনাম')).toBe('বাংলা_শিরোনাম_cover');
     expect(safeFileName('x'.repeat(300)).length).toBeLessThanOrEqual(86);
+  });
+});
+
+const layout = layouts[0];
+const props: CoverCanvasProps = {
+  layout,
+  data: DEFAULT_COVER_DATA,
+  visibility: DEFAULT_VISIBILITY,
+  palette: getPalette(layout.defaultPaletteId)!,
+  fonts: getFontPair(layout.defaultFontPairId)!,
+  overrides: { ...DEFAULT_OVERRIDES },
+  options: { dateBorder: false },
+};
+
+/** jsdom has no 2D context: fake one whose pixels are flat (blank) or varied (real content). */
+function stubContext(blank: boolean) {
+  const data = new Uint8ClampedArray(48 * 68 * 4);
+  if (!blank) data[8] = 200; // one differing pixel is enough
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(
+    () => ({ drawImage: vi.fn(), getImageData: () => ({ data }) }) as unknown as CanvasRenderingContext2D,
+  );
+}
+
+const PNG_1X1 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+function fakeCanvas(mime: string | null = null) {
+  return {
+    width: 1588,
+    height: 2246,
+    toDataURL: vi.fn((type?: string) => `data:${mime ?? type};base64,${PNG_1X1}`),
+  } as unknown as HTMLCanvasElement;
+}
+
+beforeEach(() => {
+  toCanvasMock.mockReset();
+  html2canvasMock.mockReset();
+  buildFontEmbedCSSMock.mockReset().mockResolvedValue('@font-face{}');
+  vi.spyOn(console, 'warn').mockImplementation(() => {});
+  // jsdom never loads images, so the export's wait-for-images step would hang on the logo.
+  vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true);
+  stubContext(false);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe('isBlankCanvas', () => {
+  it('detects a flat image and real content', () => {
+    stubContext(true);
+    expect(isBlankCanvas(fakeCanvas())).toBe(true);
+    stubContext(false);
+    expect(isBlankCanvas(fakeCanvas())).toBe(false);
+  });
+});
+
+describe('renderCoverToCanvas', () => {
+  it('uses html-to-image at the A4 native size and scale 2 with the embedded fonts, and not html2canvas', async () => {
+    const canvas = fakeCanvas();
+    toCanvasMock.mockResolvedValue(canvas);
+    await expect(renderCoverToCanvas(props)).resolves.toBe(canvas);
+    expect(toCanvasMock).toHaveBeenCalledTimes(1);
+    const [node, options] = toCanvasMock.mock.calls[0];
+    expect((node as HTMLElement).getAttribute('data-cover-canvas')).toBe(layout.id);
+    expect(options).toMatchObject({ pixelRatio: 2, width: 794, height: 1123, backgroundColor: props.palette.paper, fontEmbedCSS: '@font-face{}' });
+    expect(html2canvasMock).not.toHaveBeenCalled();
+    // The offscreen host is removed again.
+    expect(document.querySelector('[data-cover-canvas]')).toBeNull();
+  });
+
+  it('falls back to html2canvas when html-to-image throws', async () => {
+    const fallback = fakeCanvas();
+    toCanvasMock.mockRejectedValue(new Error('foreignObject unsupported'));
+    html2canvasMock.mockResolvedValue(fallback);
+    await expect(renderCoverToCanvas(props)).resolves.toBe(fallback);
+    expect(html2canvasMock).toHaveBeenCalledTimes(1);
+    expect(html2canvasMock.mock.calls[0][1]).toMatchObject({ scale: 2, width: 794, height: 1123, useCORS: true });
+    expect(console.warn).toHaveBeenCalled();
+    expect(document.querySelector('[data-cover-canvas]')).toBeNull();
+  });
+
+  it('falls back when the fonts cannot be embedded', async () => {
+    buildFontEmbedCSSMock.mockRejectedValue(new Error('Font request failed (500)'));
+    const fallback = fakeCanvas();
+    html2canvasMock.mockResolvedValue(fallback);
+    await expect(renderCoverToCanvas(props)).resolves.toBe(fallback);
+    expect(toCanvasMock).not.toHaveBeenCalled();
+  });
+
+  it('falls back when html-to-image returns a blank image', async () => {
+    stubContext(true);
+    toCanvasMock.mockResolvedValue(fakeCanvas());
+    const fallback = fakeCanvas();
+    html2canvasMock.mockResolvedValue(fallback);
+    await expect(renderCoverToCanvas(props)).resolves.toBe(fallback);
+  });
+
+  it('removes the offscreen host and rejects when both renderers fail', async () => {
+    toCanvasMock.mockRejectedValue(new Error('a'));
+    html2canvasMock.mockRejectedValue(new Error('b'));
+    await expect(renderCoverToCanvas(props)).rejects.toThrow('b');
+    expect(document.querySelector('[data-cover-canvas]')).toBeNull();
+  });
+
+  it('does a warm-up pass first on WebKit', async () => {
+    const ua = vi.spyOn(window.navigator, 'userAgent', 'get');
+    ua.mockReturnValue('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15');
+    toCanvasMock.mockResolvedValue(fakeCanvas());
+    await renderCoverToCanvas(props);
+    expect(toCanvasMock).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('exportImage', () => {
+  beforeEach(() => {
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      clicked.push({ name: this.download, href: this.href });
+    });
+    clicked.length = 0;
+  });
+  const clicked: Array<{ name: string; href: string }> = [];
+
+  it('downloads the requested format when the browser can encode it', async () => {
+    toCanvasMock.mockResolvedValue(fakeCanvas());
+    await expect(exportImage(props, 'file', 'jpg')).resolves.toBe('jpg');
+    expect(clicked[0].name).toBe('file.jpg');
+    expect(clicked[0].href.startsWith('data:image/jpeg')).toBe(true);
+  });
+
+  it('names the file honestly when WebP encoding silently returns PNG (Safari)', async () => {
+    toCanvasMock.mockResolvedValue(fakeCanvas('image/png'));
+    await expect(exportImage(props, 'file', 'webp')).resolves.toBe('png');
+    expect(clicked[0].name).toBe('file.png');
+    expect(clicked[0].href.startsWith('data:image/png')).toBe(true);
+  });
+});
+
+describe('canvasToPdf', () => {
+  it('makes a single A4 portrait page with the image covering it without margins', () => {
+    const pdf = canvasToPdf(fakeCanvas('image/png'));
+    expect(pdf.getNumberOfPages()).toBe(1);
+    const page = pdf.internal.pageSize;
+    expect(page.getWidth()).toBeCloseTo(210, 1);
+    expect(page.getHeight()).toBeCloseTo(297, 1);
   });
 });
