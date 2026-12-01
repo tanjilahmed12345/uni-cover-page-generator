@@ -108,7 +108,10 @@ const BasicInformation: React.FC<BasicInformationProps> = ({
             <div className="flex-1 space-y-2">
               <Label htmlFor="documentType" className="text-sm font-medium text-foreground">Document Type</Label>
               <div className="flex gap-2">
-                <Select onValueChange={(value) => onUpdateCoverData('documentType', value)}>
+                <Select
+                  value={(DOCUMENT_TYPES as readonly string[]).includes(coverData.documentType) ? coverData.documentType : ''}
+                  onValueChange={(value) => onUpdateCoverData('documentType', value)}
+                >
                   <SelectTrigger className="w-[160px]">
                     <SelectValue placeholder="Quick pick" />
                   </SelectTrigger>

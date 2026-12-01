@@ -47,8 +47,10 @@ async function waitForAssets(node: HTMLElement, props: CoverCanvasProps): Promis
   const families = [props.fonts.heading, props.fonts.body, props.fonts.accent]
     .filter((f): f is string => Boolean(f))
     .map(primaryFamily);
+  // Normal and italic faces: italic is used by the user's "Italic" override and by some layouts.
+  const faces = ['400', '600', '700', 'italic 400', 'italic 700'];
   const loads = families.flatMap((family) =>
-    ['400', '600', '700'].map((weight) => document.fonts.load(`${weight} 20px "${family}"`, text).catch(() => [])),
+    faces.map((face) => document.fonts.load(`${face} 20px "${family}"`, text).catch(() => [])),
   );
   // Never hang the export if the font CDN is unreachable: fall back to whatever is available.
   await Promise.race([
@@ -113,10 +115,21 @@ export async function exportPdf(props: CoverCanvasProps, fileBase: string): Prom
   canvasToPdf(canvas).save(`${fileBase}.pdf`);
 }
 
-export async function exportImage(props: CoverCanvasProps, fileBase: string, format: ImageFormat): Promise<void> {
+/**
+ * Downloads the cover as an image and returns the format actually written. Browsers that cannot
+ * encode WebP (Safari) silently return PNG from toDataURL, so detect that and name the file honestly.
+ */
+export async function exportImage(props: CoverCanvasProps, fileBase: string, format: ImageFormat): Promise<ImageFormat> {
   const canvas = await renderCoverToCanvas(props);
+  let actual = format;
+  let href = canvas.toDataURL(MIME[format], 0.92);
+  if (!href.startsWith(`data:${MIME[format]}`)) {
+    actual = 'png';
+    href = canvas.toDataURL(MIME.png);
+  }
   const link = document.createElement('a');
-  link.download = `${fileBase}.${format}`;
-  link.href = canvas.toDataURL(MIME[format], 0.92);
+  link.download = `${fileBase}.${actual}`;
+  link.href = href;
   link.click();
+  return actual;
 }

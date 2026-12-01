@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, expect, it } from 'vitest';
-import { render } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import { layouts } from './registry';
 import { getPalette, palettes } from './palettes';
 import { fontPairs, getFontPair } from './fonts';
@@ -71,12 +71,14 @@ describe.each(layouts.map((l) => [l.id, l] as const))('layout %s', (_id, layout)
     }
   });
 
-  it('shows the logo when visible and hides it when it fails to load', () => {
-    const shown = render(<CoverCanvas {...propsFor(layout)} />);
-    const img = shown.container.querySelector('img');
+  it('shows the logo when visible and removes it when it fails to load', () => {
+    const { container } = render(<CoverCanvas {...propsFor(layout)} />);
+    const img = container.querySelector('img');
     expect(img).not.toBeNull();
-    img!.dispatchEvent(new Event('error'));
-    shown.unmount();
+    fireEvent.error(img!);
+    expect(container.querySelector('img')).toBeNull();
+    // The rest of the cover is still there.
+    expect(container.textContent).toContain(DEFAULT_COVER_DATA.projectTitle);
   });
 
   it('renders custom document type, overrides, empty fields, very long text, dark palette and every font pair', () => {

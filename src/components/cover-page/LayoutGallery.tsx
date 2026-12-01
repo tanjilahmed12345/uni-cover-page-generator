@@ -1,4 +1,4 @@
-import React, { useDeferredValue, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { LayoutGrid, Search } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import type { CoverPageData, VisibilityState } from '@/types/cover-page';
 import type { FontOverride, FontPair, LayoutCategory, LayoutOptions, Palette } from '@/layouts/types';
 import { LAYOUT_CATEGORIES, layouts, searchLayouts } from '@/layouts/registry';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import LayoutThumbnail from './LayoutThumbnail';
 import ThemePicker from './ThemePicker';
 
@@ -42,10 +43,12 @@ const LayoutGallery: React.FC<LayoutGalleryProps> = ({
   const [category, setCategory] = useState<LayoutCategory | 'All'>('All');
   const [query, setQuery] = useState('');
 
-  // Thumbnails render the whole cover, so let typing stay responsive and update them a beat later.
-  const deferredData = useDeferredValue(data);
-  const deferredVisibility = useDeferredValue(visibility);
-  const options = useMemo<LayoutOptions>(() => ({ dateBorder }), [dateBorder]);
+  // Every thumbnail renders a whole cover, so update them 250 ms after the user stops changing things.
+  const thumbData = useDebouncedValue(data);
+  const thumbVisibility = useDebouncedValue(visibility);
+  const thumbOverrides = useDebouncedValue(overrides);
+  const thumbDateBorder = useDebouncedValue(dateBorder);
+  const options = useMemo<LayoutOptions>(() => ({ dateBorder: thumbDateBorder }), [thumbDateBorder]);
 
   const categories = useMemo(
     () => LAYOUT_CATEGORIES.filter((c) => layouts.some((l) => l.category === c)),
@@ -109,9 +112,9 @@ const LayoutGallery: React.FC<LayoutGalleryProps> = ({
                 <LayoutThumbnail
                   key={layout.id}
                   layout={layout}
-                  data={deferredData}
-                  visibility={deferredVisibility}
-                  overrides={overrides}
+                  data={thumbData}
+                  visibility={thumbVisibility}
+                  overrides={thumbOverrides}
                   options={options}
                   selected={layout.id === layoutId}
                   onSelect={onSelectLayout}

@@ -1,7 +1,7 @@
 import type { CoverPageData, VisibilityState } from '@/types/cover-page';
 import { DEFAULT_COVER_DATA, DEFAULT_OVERRIDES, DEFAULT_VISIBILITY } from '@/constants/cover-page';
 import type { FontOverride } from '@/layouts/types';
-import { getLayout } from '@/layouts/registry';
+import { DEFAULT_LAYOUT_ID, getLayout } from '@/layouts/registry';
 import { getPalette } from '@/layouts/palettes';
 import { getFontPair } from '@/layouts/fonts';
 
@@ -101,18 +101,26 @@ export function sanitizeVisibility(raw: unknown): VisibilityState {
   return out;
 }
 
-/** Validates an untrusted object into PersistedState, or returns null if the layout is unknown. */
+/**
+ * Validates an untrusted object into PersistedState. An unknown (e.g. removed) layout id falls back
+ * to the default layout and keeps the user's content. Returns null only for non-objects.
+ */
 export function sanitizeState(raw: unknown): PersistedState | null {
   if (!isObject(raw)) return null;
-  const layout = getLayout(typeof raw.layoutId === 'string' ? raw.layoutId : undefined);
-  if (!layout) return null;
+  const requested = getLayout(typeof raw.layoutId === 'string' ? raw.layoutId : undefined);
+  const layout = requested ?? getLayout(DEFAULT_LAYOUT_ID)!;
   const o = isObject(raw.overrides) ? raw.overrides : {};
   return {
     coverData: sanitizeCoverData(raw.coverData),
     visibility: sanitizeVisibility(raw.visibility),
     layoutId: layout.id,
-    paletteId: getPalette(typeof raw.paletteId === 'string' ? raw.paletteId : undefined)?.id ?? layout.defaultPaletteId,
-    fontPairId: getFontPair(typeof raw.fontPairId === 'string' ? raw.fontPairId : undefined)?.id ?? layout.defaultFontPairId,
+    // Palette/fonts saved for a layout that no longer exists no longer make sense: use the fallback layout's.
+    paletteId:
+      (requested && getPalette(typeof raw.paletteId === 'string' ? raw.paletteId : undefined)?.id) ||
+      layout.defaultPaletteId,
+    fontPairId:
+      (requested && getFontPair(typeof raw.fontPairId === 'string' ? raw.fontPairId : undefined)?.id) ||
+      layout.defaultFontPairId,
     overrides: {
       universityName: sanitizeOverride(o.universityName, DEFAULT_OVERRIDES.universityName),
       projectTitle: sanitizeOverride(o.projectTitle, DEFAULT_OVERRIDES.projectTitle),

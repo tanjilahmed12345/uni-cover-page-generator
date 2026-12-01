@@ -11,17 +11,27 @@ export function useCoverExport(canvasProps: CoverCanvasProps) {
   const [isExporting, setIsExporting] = useState(false);
   const propsRef = useRef(canvasProps);
   propsRef.current = canvasProps;
+  // A ref (not state) so two quick clicks in the same tick cannot start two exports.
+  const busyRef = useRef(false);
 
-  const run = async (task: (props: CoverCanvasProps, base: string) => Promise<void>, ok: string, fail: string) => {
-    if (isExporting) return;
+  /** `task` may return a replacement success message (used for the WebP -> PNG fallback). */
+  const run = async (
+    task: (props: CoverCanvasProps, base: string) => Promise<string | void>,
+    ok: string,
+    fail: string,
+  ) => {
+    if (busyRef.current) return;
+    busyRef.current = true;
     setIsExporting(true);
     try {
-      await task(propsRef.current, safeFileName(propsRef.current.data.projectTitle));
-      toast.success(ok);
+      const message = await task(propsRef.current, safeFileName(propsRef.current.data.projectTitle));
+      if (message) toast.info(message);
+      else toast.success(ok);
     } catch (error) {
       console.error('Cover export failed', error);
       toast.error(fail);
     } finally {
+      busyRef.current = false;
       setIsExporting(false);
     }
   };
@@ -30,7 +40,12 @@ export function useCoverExport(canvasProps: CoverCanvasProps) {
 
   const downloadAsImage = (format: ImageFormat) =>
     run(
-      (props, base) => exportImage(props, base, format),
+      async (props, base) => {
+        const actual = await exportImage(props, base, format);
+        if (actual !== format) {
+          return `Your browser cannot save ${format.toUpperCase()}, so a ${actual.toUpperCase()} image was downloaded instead.`;
+        }
+      },
       `${format.toUpperCase()} image downloaded successfully!`,
       'Failed to generate image. Please try again.',
     );

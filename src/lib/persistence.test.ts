@@ -74,9 +74,16 @@ describe('persistence', () => {
     expect(loadPersisted(storage)).toBeNull();
   });
 
-  it('rejects an unknown layout id', () => {
-    storage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, savedAt: 1, state: { ...makeState(), layoutId: 'gone' } }));
-    expect(loadPersisted(storage)).toBeNull();
+  it('falls back to the default layout for an unknown layout id and keeps the user data', () => {
+    const state = makeState();
+    storage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, savedAt: 1, state: { ...state, layoutId: 'gone' } }));
+    const loaded = loadPersisted(storage)!;
+    expect(loaded.layoutId).toBe(DEFAULT_LAYOUT_ID);
+    expect(loaded.paletteId).toBe(layout.defaultPaletteId);
+    expect(loaded.fontPairId).toBe(layout.defaultFontPairId);
+    expect(loaded.coverData).toEqual(state.coverData);
+    expect(loaded.visibility).toEqual(state.visibility);
+    expect(loaded.overrides).toEqual(state.overrides);
   });
 
   it('falls back to layout defaults for unknown palette or font ids', () => {
