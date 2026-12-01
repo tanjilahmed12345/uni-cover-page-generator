@@ -26,8 +26,8 @@ const renderPage = () =>
   );
 
 afterEach(() => {
-  // @ts-expect-error restore jsdom default (no matchMedia)
-  delete window.matchMedia;
+  // Restore the jsdom default (no matchMedia).
+  delete (window as { matchMedia?: unknown }).matchMedia;
 });
 
 describe('CoverPage on a phone', () => {

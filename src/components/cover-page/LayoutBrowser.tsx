@@ -72,7 +72,7 @@ const LayoutBrowser: React.FC<LayoutBrowserProps> = ({
             <div className="flex flex-wrap items-end justify-between gap-3 pr-8">
               <div>
                 <DialogTitle className="text-lg">Browse all layouts</DialogTitle>
-                <DialogDescription className="mt-1">
+                <DialogDescription className="sr-only mt-1 sm:not-sr-only">
                   {layouts.length} layouts shown with your own details. Pick one to apply it; you can change colours and fonts afterwards.
                 </DialogDescription>
               </div>
@@ -102,7 +102,7 @@ const LayoutBrowser: React.FC<LayoutBrowserProps> = ({
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search by name, style or tag, for example serif, dark, bilingual"
+                placeholder="Search name, style or tag (serif, dark...)"
                 className="pl-9"
                 autoComplete="off"
               />
