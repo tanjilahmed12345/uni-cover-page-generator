@@ -4,7 +4,7 @@ import { Logo } from '../shared/Logo';
 import { DotRule } from '../shared/decor';
 import { PartyGrid } from '../shared/PartyGrid';
 import { logoShows } from '../shared/page';
-import { trackingFor, textStyle } from '../shared/text';
+import { hasBengali, trackingFor, textStyle } from '../shared/text';
 
 const PAD_X = 64;
 const CONTENT_WIDTH = 794 - PAD_X * 2;
@@ -43,6 +43,7 @@ export const Centered: React.FC<LayoutProps> = ({ data, visibility: v, palette, 
                     maxLines: 2,
                     charWidth: 0.6,
                   }),
+                  ...(hasBengali(data.universityName) ? { lineHeight: 1.35 } : {}),
                 }}
               >
                 {data.universityName}

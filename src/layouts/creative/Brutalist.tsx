@@ -1,7 +1,7 @@
 import React from 'react';
 import type { LayoutProps } from '../types';
 import { Logo } from '../shared/Logo';
-import { fitFontSize, textStyle, trackingFor, upperFor } from '../shared/text';
+import { fitFontSize, hasBengali, textStyle, trackingFor, upperFor } from '../shared/text';
 import { buildSubmittedBy, buildSubmittedTo } from '../shared/party';
 import { FieldList } from '../shared/fields';
 import { displayWeight, headCw, outlinedText, readableOn } from './helpers';
@@ -28,7 +28,7 @@ export const Brutalist: React.FC<LayoutProps> = ({ data, visibility: v, palette,
 
   // Sizes for the oversized texts, fitted by the same estimate textStyle uses.
   const codeCw = headCw(fonts, undefined, true) + 0.04;
-  const codeSize = fitFontSize(data.courseCode, { maxSize: 150, minSize: 24, width: heroLeftW - 8, maxLines: 1, charWidth: codeCw });
+  const codeSize = fitFontSize(data.courseCode, { maxSize: 150, minSize: 24, width: heroLeftW - 8, maxLines: 1, charWidth: hasBengali(data.courseCode) ? codeCw * 1.2 : codeCw });
   const typeSize = fitFontSize(data.documentType, { maxSize: 78, minSize: 20, width: heroLeftW - 8, maxLines: 3, charWidth: codeCw, lineHeight: 1.2, maxHeight: 160 });
 
   const courseTitleSize = fitFontSize(data.courseTitle, { maxSize: 26, minSize: 13, width: INNER_W - LEFT_W - 18 - 2 * BORDER - 32, maxLines: 5, charWidth: codeCw, lineHeight: 1.1 });
