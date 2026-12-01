@@ -128,7 +128,13 @@ family that is not requested. Add the italic 400 face for serif families that us
 - Honour `options.dateBorder` (the "border above submission date" toggle).
 - University name and project title must go through `textStyle(...)` so the user's size/family/style overrides and the long-title fit apply.
 - Never overflow the page: the canvas clips (`overflow: hidden`), so overflow silently loses content. Use flex columns and `minHeight: 0`, and give wrapped text a `width` you pass to `textStyle`.
-- Helpers in `shared/`: `Field`/`FieldList`, `buildSubmittedBy/To` (`party.ts`), `PartyGrid`, `Logo`, `textStyle`/`fitFontSize`, and SVG decor (`CornerOrnament`, `Rule`, `DotRule`, `Wave`, `Dots`).
+- Helpers in `shared/` (use these instead of keeping a copy in your pack):
+  - `Field`/`FieldList`, `buildSubmittedBy/To` (`party.ts`), `PartyGrid`, `Logo`, `textStyle`/`fitFontSize`.
+  - SVG decor: `CornerOrnament`, `Rule`, `DotRule`, `DiamondRule`, `Wave`, `Dots` (`decor.tsx`) and `starPath` (`shapes.ts`).
+  - `page.ts`: `PAGE_W`/`PAGE_H` (794 x 1123), `logoShows(logo, visible)` / `logoShown(props)` (true only when the logo will actually render) and `layoutBits(v, logo)`.
+  - `color.ts`: `withAlpha(hex, alpha)` (to `rgba()`) and `mix(a, b, t)` (hex blend). Palettes are 6-digit hex only.
+  - `text.ts` Bengali helpers: `hasBengali`, `trackingFor`, `upperFor`, `bengaliSafe` (see the next rule).
+- **Bengali rule: never put `letter-spacing` or `text-transform: uppercase` on user-entered text directly.** Bengali conjuncts and vowel signs are shaped as clusters, so tracking (positive or negative) pulls them apart and uppercasing garbles them. Use `trackingFor(text, '0.2em', true)` (spacing, optional uppercase), `upperFor(text)` (uppercase only) or, when a component accepts a caller `style` and renders user text with it, `bengaliSafe(text, style)`. They return nothing when the text contains Bengali and the spacing unchanged for English. Static English labels ("Submitted by") may keep their tracking, but do not let a tracked or uppercase parent wrap user text: an inherited value reaches the Bengali too (reset it on the inner element). `textStyle` never sets tracking, so it is already safe. `font-variant: small-caps` is harmless for Bengali (no cased letters). `layouts.smoke.test.tsx` fails if Bengali text in any layout inherits tracking or uppercase.
 
 ## Verify
 
@@ -142,9 +148,9 @@ npm run build && npm run check:layouts   # headless Chrome at 794x1123, sample A
 ```
 
 `npm run check:layouts` (`scripts/check-layout-overflow.mjs`) renders each layout natively through the
-debug route `/?render=1&layout=<id>[&stress=1][&palette=<id>][&fonts=<id>][&dateBorder=1]` and reports
+debug route `/?render=1&layout=<id>[&stress=1|&sample=bn][&palette=<id>][&fonts=<id>][&dateBorder=1]` and reports
 elements outside the canvas, content larger than its box, and overlapping text/images. Useful flags:
-`--layout <id,id>`, `--shots <dir>` (saves a PNG per layout and mode so you can look at them),
+`--layout <id,id>`, `--bengali` (adds a pass with Bengali in every field), `--shots <dir>` (saves a PNG per layout and mode so you can look at them),
 `--url <server>`, `CHROME_PATH=...`. It exits 1 on any issue. Add `data-allow-overflow` /
 `data-allow-overlap` to an element only for intentional effects (bleeding ornaments, watermarks).
 Always open the `--shots` images and look at them too, in more than one palette and font pair
