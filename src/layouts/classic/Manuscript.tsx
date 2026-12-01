@@ -1,7 +1,7 @@
 import React from 'react';
 import type { LayoutProps } from '../types';
 import { Logo } from '../shared/Logo';
-import { textStyle } from '../shared/text';
+import { hasBengali, textStyle } from '../shared/text';
 import { InitialCap } from './InitialCap';
 import { DateLine, DocType, PartyLines, UniName } from './parts';
 import { filled, labelStyle, partyBy, partyTo } from './helpers';
@@ -71,7 +71,7 @@ export const Manuscript: React.FC<LayoutProps> = (p) => {
             <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 24 }}>
               {hasCode ? (
                 <span style={{ ...labelStyle(p, 13, palette.primary), letterSpacing: '0.16em' }}>
-                  Course Code <span style={{ color: palette.ink, letterSpacing: '0.08em' }}>{data.courseCode}</span>
+                  Course Code <span style={{ color: palette.ink, ...(hasBengali(data.courseCode) ? { letterSpacing: 'normal', textTransform: 'none' } : { letterSpacing: '0.08em' }) }}>{data.courseCode}</span>
                 </span>
               ) : (
                 <span />

@@ -1,7 +1,7 @@
 import React from 'react';
 import type { LayoutProps } from '../types';
 import type { FieldItem } from '../shared/party';
-import { textStyle } from '../shared/text';
+import { bengaliSafe, textStyle } from '../shared/text';
 import { filled } from './helpers';
 
 /** Components private to the classic pack (kept local so pack coders never touch shared/*). */
@@ -48,7 +48,7 @@ export const UniName: React.FC<TextOpts> = ({
           charWidth,
         }),
         lineHeight: 1.3,
-        ...style,
+        ...bengaliSafe(p.data.universityName, style),
       }}
     >
       {p.data.universityName}
@@ -85,7 +85,7 @@ export const ProjectTitle: React.FC<TextOpts> = ({
           charWidth,
         }),
         lineHeight: 1.3,
-        ...style,
+        ...bengaliSafe(p.data.projectTitle, style),
       }}
     >
       {p.data.projectTitle}
@@ -121,7 +121,7 @@ export const DocType: React.FC<{
         ...fitted,
         lineHeight: 1.3,
         fontFamily: base,
-        ...style,
+        ...bengaliSafe(p.data.documentType, style),
       }}
     >
       {p.data.documentType}

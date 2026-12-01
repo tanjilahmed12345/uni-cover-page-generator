@@ -5,7 +5,7 @@ import { Field } from '../shared/fields';
 import type { FieldItem } from '../shared/party';
 import type { Derived } from './helpers';
 import { derive } from './helpers';
-import { textStyle } from '../shared/text';
+import { bengaliSafe, textStyle, trackingFor } from '../shared/text';
 
 /**
  * Building blocks shared by the modern-pack layouts. Everything here takes colours from the palette
@@ -19,22 +19,23 @@ export const Label: React.FC<{
   size?: number;
   opacity?: number;
   tracking?: string;
+  /** User-entered text this label shows (if any), so tracking and uppercase are dropped for Bengali. */
+  text?: string;
   style?: React.CSSProperties;
   children: React.ReactNode;
-}> = ({ fonts, color, size = 11, opacity, tracking = '0.16em', style, children }) => (
+}> = ({ fonts, color, size = 11, opacity, tracking = '0.16em', text, style, children }) => (
   <p
     style={{
       margin: 0,
       fontFamily: fonts.body,
       fontSize: size,
       fontWeight: 700,
-      letterSpacing: tracking,
-      textTransform: 'uppercase',
+      ...trackingFor(text, tracking, true),
       lineHeight: 1.35,
       color,
       opacity,
       overflowWrap: 'anywhere',
-      ...style,
+      ...bengaliSafe(text, style),
     }}
   >
     {children}
@@ -67,7 +68,7 @@ export const UniversityName: React.FC<{ p: LayoutProps } & TitleOpts> = ({ p, co
     style={{
       margin: 0,
       color,
-      letterSpacing: tracking,
+      ...(tracking ? trackingFor(p.data.universityName, tracking) : {}),
       ...textStyle(p.data.universityName, p.overrides.universityName, p.fonts, {
         size,
         family: 'heading',
@@ -77,7 +78,7 @@ export const UniversityName: React.FC<{ p: LayoutProps } & TitleOpts> = ({ p, co
         maxHeight,
         charWidth,
       }),
-      ...style,
+      ...bengaliSafe(p.data.universityName, style),
     }}
   >
     {p.data.universityName}
@@ -90,7 +91,7 @@ export const ProjectTitle: React.FC<{ p: LayoutProps } & TitleOpts> = ({ p, colo
     style={{
       margin: 0,
       color,
-      letterSpacing: tracking,
+      ...(tracking ? trackingFor(p.data.projectTitle, tracking) : {}),
       ...textStyle(p.data.projectTitle, p.overrides.projectTitle, p.fonts, {
         size,
         family: 'heading',
@@ -100,7 +101,7 @@ export const ProjectTitle: React.FC<{ p: LayoutProps } & TitleOpts> = ({ p, colo
         maxHeight,
         charWidth,
       }),
-      ...style,
+      ...bengaliSafe(p.data.projectTitle, style),
     }}
   >
     {p.data.projectTitle}
@@ -115,7 +116,7 @@ export const DocType: React.FC<{ p: LayoutProps; color: string; size?: number; o
   opacity,
   style,
 }) => (
-  <Label fonts={p.fonts} color={color} size={size} opacity={opacity} tracking="0.14em" style={style}>
+  <Label fonts={p.fonts} color={color} size={size} opacity={opacity} tracking="0.14em" text={p.data.documentType} style={style}>
     {p.data.documentType}
   </Label>
 );

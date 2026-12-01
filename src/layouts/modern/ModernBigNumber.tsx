@@ -1,6 +1,6 @@
 import React from 'react';
 import type { LayoutProps } from '../types';
-import { fitFontSize } from '../shared/text';
+import { fitFontSize, trackingFor } from '../shared/text';
 import { CourseBlock, DateBlock, DocType, Hair, LogoTile, Party, ProjectTitle, UniversityName } from './parts';
 import { derive } from './helpers';
 
@@ -64,8 +64,7 @@ export const ModernBigNumber: React.FC<LayoutProps> = (p) => {
                 fontWeight: 800,
                 fontSize: codeSize,
                 lineHeight: 0.86,
-                letterSpacing: '-0.03em',
-                textTransform: 'uppercase',
+                ...trackingFor(data.courseCode, '-0.03em', true),
                 color: palette.primary,
                 opacity: 0.11,
                 marginLeft: -6,

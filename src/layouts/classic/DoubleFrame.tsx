@@ -4,7 +4,7 @@ import { Logo } from '../shared/Logo';
 import { DateLine, DocType, PartyLines, ProjectTitle, UniName } from './parts';
 import { courseRows, labelStyle, partyBy, partyTo } from './helpers';
 import { DiamondRule } from '../shared/decor';
-import { PAGE_H, PAGE_W } from '../shared/page';
+import { PAGE_H, PAGE_W, logoShows } from '../shared/page';
 
 const SIDE = 96;
 const WIDTH = PAGE_W - SIDE * 2;
@@ -69,7 +69,7 @@ export const DoubleFrame: React.FC<LayoutProps> = (p) => {
     { title: 'Submitted by', items: by },
     { title: 'Submitted to', items: to },
   ].filter((c) => c.items.length > 0);
-  const hasHead = v.universityName || (v.logo && !!logo.url && !logo.error) || v.documentType;
+  const hasHead = v.universityName || logoShows(logo, v.logo) || v.documentType;
 
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%', boxSizing: 'border-box', background: palette.paper }}>

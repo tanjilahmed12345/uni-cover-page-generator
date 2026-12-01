@@ -2,7 +2,8 @@ import React from 'react';
 import type { LayoutProps } from '../types';
 import { Logo } from '../shared/Logo';
 import { PartyGrid } from '../shared/PartyGrid';
-import { textStyle } from '../shared/text';
+import { logoShows } from '../shared/page';
+import { textStyle, trackingFor } from '../shared/text';
 
 const SIDEBAR = 10;
 const PAD_X = 56;
@@ -11,7 +12,7 @@ const CONTENT_WIDTH = 794 - SIDEBAR - PAD_X * 2;
 /** Modern cover: accent sidebar, left-ruled header and title, short accent bar, boxed submission block. */
 export const ModernGrid: React.FC<LayoutProps> = ({ data, visibility: v, palette, fonts, overrides, logo, options }) => {
   const hasCourse = v.courseCode || v.courseTitle;
-  const showHeader = v.universityName || (v.logo && !!logo.url && !logo.error);
+  const showHeader = v.universityName || logoShows(logo, v.logo);
   return (
     <div style={{ width: '100%', height: '100%', display: 'flex', textAlign: 'left' }}>
       <div style={{ width: SIDEBAR, background: palette.accent, flexShrink: 0 }} />
@@ -35,7 +36,7 @@ export const ModernGrid: React.FC<LayoutProps> = ({ data, visibility: v, palette
                   style={{
                     margin: 0,
                     color: palette.primary,
-                    letterSpacing: '0.02em',
+                    ...trackingFor(data.universityName, '0.02em'),
                         ...textStyle(data.universityName, overrides.universityName, fonts, {
                       size: 38,
                       family: 'heading',
@@ -61,8 +62,7 @@ export const ModernGrid: React.FC<LayoutProps> = ({ data, visibility: v, palette
                   fontSize: 26,
                   fontWeight: 600,
                   color: palette.primary,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.12em',
+                  ...trackingFor(data.documentType, '0.12em', true),
                   overflowWrap: 'anywhere',
                 }}
               >

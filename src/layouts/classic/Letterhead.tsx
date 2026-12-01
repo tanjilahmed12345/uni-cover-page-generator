@@ -5,6 +5,7 @@ import type { FieldItem } from '../shared/party';
 import { DateLine, DocType, PartyLines, ProjectTitle, UniName } from './parts';
 import { courseRows, filled, labelStyle, partyBy, partyTo } from './helpers';
 import { logoShown } from '../shared/page';
+import { bengaliSafe } from '../shared/text';
 
 const SIDE = 64;
 const WIDTH = 794 - SIDE * 2;
@@ -54,7 +55,7 @@ export const Letterhead: React.FC<LayoutProps> = (p) => {
                   style={{ letterSpacing: '0.01em' }}
                 />
                 {hasDept && (
-                  <p style={{ ...labelStyle(p, 14, palette.secondary), margin: 0, overflowWrap: 'anywhere', fontWeight: 600 }}>
+                  <p style={{ ...bengaliSafe(data.submittedTo.department, labelStyle(p, 14, palette.secondary)), margin: 0, overflowWrap: 'anywhere', fontWeight: 600 }}>
                     {data.submittedTo.department.replace(/,\s*$/, '')}
                   </p>
                 )}

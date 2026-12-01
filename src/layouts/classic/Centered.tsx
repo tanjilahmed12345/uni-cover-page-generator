@@ -3,7 +3,8 @@ import type { LayoutProps } from '../types';
 import { Logo } from '../shared/Logo';
 import { DotRule } from '../shared/decor';
 import { PartyGrid } from '../shared/PartyGrid';
-import { textStyle } from '../shared/text';
+import { logoShows } from '../shared/page';
+import { trackingFor, textStyle } from '../shared/text';
 
 const PAD_X = 64;
 const CONTENT_WIDTH = 794 - PAD_X * 2;
@@ -11,7 +12,7 @@ const CONTENT_WIDTH = 794 - PAD_X * 2;
 /** Classic centered cover: ruled university header, centred course and title, boxed submission block. */
 export const Centered: React.FC<LayoutProps> = ({ data, visibility: v, palette, fonts, overrides, logo, options }) => {
   const hasCourse = v.courseCode || v.courseTitle;
-  const showHeader = v.universityName || (v.logo && !!logo.url && !logo.error);
+  const showHeader = v.universityName || logoShows(logo, v.logo);
   return (
     <div
       style={{
@@ -33,7 +34,7 @@ export const Centered: React.FC<LayoutProps> = ({ data, visibility: v, palette, 
                 style={{
                   margin: 0,
                   color: palette.primary,
-                  letterSpacing: '0.02em',
+                  ...trackingFor(data.universityName, '0.02em'),
                     ...textStyle(data.universityName, overrides.universityName, fonts, {
                     size: 38,
                     family: 'heading',
@@ -59,8 +60,7 @@ export const Centered: React.FC<LayoutProps> = ({ data, visibility: v, palette, 
                 fontSize: 26,
                 fontWeight: 600,
                 color: palette.primary,
-                textTransform: 'uppercase',
-                letterSpacing: '0.12em',
+                ...trackingFor(data.documentType, '0.12em', true),
                 overflowWrap: 'anywhere',
               }}
             >

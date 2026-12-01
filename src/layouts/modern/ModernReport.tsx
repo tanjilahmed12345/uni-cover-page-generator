@@ -41,7 +41,7 @@ export const ModernReport: React.FC<LayoutProps> = (p) => {
 
         {d.hasTitle && (
           <div style={{ flexShrink: 0 }}>
-            <ProjectTitle p={p} color={palette.ink} size={52} width={CONTENT_W} maxLines={5} maxHeight={250} charWidth={0.6} tracking="-0.02em" />
+            <ProjectTitle p={p} color={palette.ink} size={52} width={CONTENT_W} maxLines={5} maxHeight={250} charWidth={0.62} tracking="-0.02em" />
             <div style={{ width: 72, height: 6, background: palette.accent, marginTop: 24 }} />
           </div>
         )}
