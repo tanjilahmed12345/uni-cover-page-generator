@@ -1,19 +1,8 @@
 import React from 'react';
 import type { LayoutProps } from '../types';
 import { Logo } from '../shared/Logo';
-import {
-  DateLine,
-  DiamondRule,
-  DocType,
-  PartyLines,
-  ProjectTitle,
-  UniName,
-  courseRows,
-  labelStyle,
-  logoShown,
-  partyBy,
-  partyTo,
-} from './parts';
+import { DateLine, DiamondRule, DocType, PartyLines, ProjectTitle, UniName } from './parts';
+import { courseRows, labelStyle, logoShown, partyBy, partyTo } from './helpers';
 
 const SIDE = 64;
 const WIDTH = 794 - SIDE * 2;

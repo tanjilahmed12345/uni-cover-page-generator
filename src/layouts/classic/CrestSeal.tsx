@@ -1,20 +1,8 @@
 import React from 'react';
 import type { LayoutProps, Palette } from '../types';
 import { Logo } from '../shared/Logo';
-import {
-  DateLine,
-  DiamondRule,
-  DocType,
-  PartyInline,
-  ProjectTitle,
-  UniName,
-  courseRows,
-  labelStyle,
-  logoShown,
-  partyBy,
-  partyTo,
-  starPath,
-} from './parts';
+import { DateLine, DiamondRule, DocType, PartyInline, ProjectTitle, UniName } from './parts';
+import { courseRows, labelStyle, logoShown, partyBy, partyTo, starPath } from './helpers';
 
 const SEAL = 270;
 const BODY_W = 560;

@@ -1,20 +1,8 @@
 import React from 'react';
 import type { LayoutProps } from '../types';
 import { Logo } from '../shared/Logo';
-import {
-  DateLine,
-  DiamondRule,
-  DocType,
-  PartyLines,
-  ProjectTitle,
-  UniName,
-  courseRows,
-  labelStyle,
-  logoShown,
-  partyBy,
-  partyTo,
-  starPath,
-} from './parts';
+import { DateLine, DiamondRule, DocType, PartyLines, ProjectTitle, UniName } from './parts';
+import { courseRows, labelStyle, logoShown, partyBy, partyTo, starPath } from './helpers';
 
 const BW = 112; // branch box
 const BH = 196;

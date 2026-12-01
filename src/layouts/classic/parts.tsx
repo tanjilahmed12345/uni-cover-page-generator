@@ -1,10 +1,10 @@
 import React from 'react';
 import type { LayoutProps } from '../types';
-import { buildSubmittedBy, buildSubmittedTo } from '../shared/party';
 import type { FieldItem } from '../shared/party';
 import { textStyle } from '../shared/text';
+import { filled } from './helpers';
 
-/** Helpers private to the classic pack (kept local so pack coders never touch shared/*). */
+/** Components private to the classic pack (kept local so pack coders never touch shared/*). */
 
 interface TextOpts {
   p: LayoutProps;

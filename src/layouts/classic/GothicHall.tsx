@@ -1,19 +1,8 @@
 import React from 'react';
 import type { LayoutProps, Palette } from '../types';
 import { Logo } from '../shared/Logo';
-import {
-  DateLine,
-  DiamondRule,
-  DocType,
-  PartyLines,
-  ProjectTitle,
-  UniName,
-  courseRows,
-  labelStyle,
-  logoShown,
-  partyBy,
-  partyTo,
-} from './parts';
+import { DateLine, DiamondRule, DocType, PartyLines, ProjectTitle, UniName } from './parts';
+import { courseRows, labelStyle, logoShown, partyBy, partyTo } from './helpers';
 
 const AW = 372; // arch width
 const AH = 424; // arch height
