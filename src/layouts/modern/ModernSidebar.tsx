@@ -23,6 +23,7 @@ export const ModernSidebar: React.FC<LayoutProps> = (p) => {
   return (
     <div style={{ width: '100%', height: '100%', display: 'flex' }}>
       <aside
+        data-allow-overflow
         style={{
           position: 'relative',
           width: SIDEBAR_W,
@@ -40,6 +41,7 @@ export const ModernSidebar: React.FC<LayoutProps> = (p) => {
           <div
             key={r}
             aria-hidden="true"
+            data-allow-overflow
             style={{
               position: 'absolute',
               left: 20 - r,
