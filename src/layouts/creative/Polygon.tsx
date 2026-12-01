@@ -1,7 +1,7 @@
 import React from 'react';
 import type { LayoutProps, Palette } from '../types';
 import { Logo } from '../shared/Logo';
-import { textStyle } from '../shared/text';
+import { textStyle, trackingFor } from '../shared/text';
 import { Parties } from './common';
 import { clamp, headCw, mulberry32, r1 } from './helpers';
 import { PAGE_W, layoutBits } from '../shared/page';
@@ -138,8 +138,7 @@ export const Polygon: React.FC<LayoutProps> = ({ data, visibility: v, palette, f
                 fontFamily: fonts.heading,
                 fontSize: 20,
                 fontWeight: 700,
-                letterSpacing: '0.18em',
-                textTransform: 'uppercase',
+                ...trackingFor(data.documentType, '0.18em', true),
                 overflowWrap: 'anywhere',
               }}
             >
@@ -152,7 +151,7 @@ export const Polygon: React.FC<LayoutProps> = ({ data, visibility: v, palette, f
               style={{
                 margin: 0,
                 color: palette.ink,
-                letterSpacing: '-0.01em',
+                ...trackingFor(data.projectTitle, '-0.01em'),
                 ...textStyle(data.projectTitle, overrides.projectTitle, fonts, {
                   size: 40,
                   family: 'heading',

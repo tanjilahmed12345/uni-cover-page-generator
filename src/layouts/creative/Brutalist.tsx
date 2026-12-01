@@ -1,7 +1,7 @@
 import React from 'react';
 import type { LayoutProps } from '../types';
 import { Logo } from '../shared/Logo';
-import { fitFontSize, textStyle } from '../shared/text';
+import { fitFontSize, textStyle, trackingFor, upperFor } from '../shared/text';
 import { buildSubmittedBy, buildSubmittedTo } from '../shared/party';
 import { FieldList } from '../shared/fields';
 import { displayWeight, headCw, outlinedText, readableOn } from './helpers';
@@ -85,8 +85,7 @@ export const Brutalist: React.FC<LayoutProps> = ({ data, visibility: v, palette,
                 style={{
                   margin: 0,
                   color: ink,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.01em',
+                  ...trackingFor(data.universityName, '0.01em', true),
                   ...textStyle(data.universityName, overrides.universityName, fonts, {
                     size: 38,
                     minSize: 18,
@@ -129,8 +128,7 @@ export const Brutalist: React.FC<LayoutProps> = ({ data, visibility: v, palette,
                   fontWeight: weight,
                   fontSize: codeSize,
                   lineHeight: 1.25,
-                  textTransform: 'uppercase',
-                  letterSpacing: '-0.01em',
+                  ...trackingFor(data.courseCode, '-0.01em', true),
                   whiteSpace: 'nowrap',
                 }}
               >
@@ -145,8 +143,7 @@ export const Brutalist: React.FC<LayoutProps> = ({ data, visibility: v, palette,
                   fontWeight: weight,
                   fontSize: typeSize,
                   lineHeight: 1.2,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.01em',
+                  ...trackingFor(data.documentType, '0.01em', true),
                   overflowWrap: 'anywhere',
                   padding: 3,
                   ...outlinedText(palette.paper, ink, typeSize > 60 ? 2.5 : 1.8),
@@ -174,7 +171,7 @@ export const Brutalist: React.FC<LayoutProps> = ({ data, visibility: v, palette,
               <span style={{ fontFamily: fonts.heading, fontWeight: weight === 400 ? 400 : 700, fontSize: 15, letterSpacing: '0.14em', textTransform: 'uppercase', color: onAccent }}>
                 Course Title
               </span>
-              <span style={{ fontFamily: fonts.heading, fontWeight: weight, fontSize: courseTitleSize, lineHeight: 1.1, textTransform: 'uppercase', color: onAccent, overflowWrap: 'anywhere' }}>
+              <span style={{ fontFamily: fonts.heading, fontWeight: weight, fontSize: courseTitleSize, lineHeight: 1.1, ...upperFor(data.courseTitle), color: onAccent, overflowWrap: 'anywhere' }}>
                 {data.courseTitle}
               </span>
             </div>
@@ -189,7 +186,7 @@ export const Brutalist: React.FC<LayoutProps> = ({ data, visibility: v, palette,
             style={{
               margin: 0,
               color: palette.onPrimary,
-              textTransform: 'uppercase',
+              ...upperFor(data.projectTitle),
               ...textStyle(data.projectTitle, overrides.projectTitle, fonts, {
                 size: 56,
                 minSize: 26,

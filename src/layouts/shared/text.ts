@@ -34,6 +34,11 @@ export function trackingFor(text: string | null | undefined, spacing: string, up
   return { letterSpacing: spacing, ...(upper ? { textTransform: 'uppercase' as const } : {}) };
 }
 
+/** `text-transform: uppercase` for user-entered text, omitted for Bengali (see `trackingFor`). */
+export function upperFor(text: string | null | undefined): React.CSSProperties {
+  return hasBengali(text) ? {} : { textTransform: 'uppercase' };
+}
+
 /**
  * Drops `letterSpacing` and `textTransform` from a style object when `text` contains Bengali. For
  * components that accept a caller-supplied `style` and render user text with it.

@@ -1,7 +1,7 @@
 import React from 'react';
 import type { LayoutProps } from '../types';
 import { Logo } from '../shared/Logo';
-import { textStyle } from '../shared/text';
+import { textStyle, trackingFor } from '../shared/text';
 import { Decor, Parties } from './common';
 import { headCw } from './helpers';
 import { PAGE_H, PAGE_W, layoutBits } from '../shared/page';
@@ -92,8 +92,7 @@ export const Circles: React.FC<LayoutProps> = ({ data, visibility: v, palette, f
                 fontFamily: fonts.heading,
                 fontSize: 17,
                 fontWeight: 700,
-                letterSpacing: '0.2em',
-                textTransform: 'uppercase',
+                ...trackingFor(data.documentType, '0.2em', true),
                 overflowWrap: 'anywhere',
               }}
             >
@@ -105,7 +104,7 @@ export const Circles: React.FC<LayoutProps> = ({ data, visibility: v, palette, f
               style={{
                 margin: 0,
                 color: palette.primary,
-                letterSpacing: '-0.01em',
+                ...trackingFor(data.projectTitle, '-0.01em'),
                 ...textStyle(data.projectTitle, overrides.projectTitle, fonts, {
                   size: 44,
                   family: 'heading',

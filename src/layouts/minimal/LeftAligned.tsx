@@ -3,7 +3,7 @@ import type { LayoutProps } from '../types';
 import { Logo } from '../shared/Logo';
 import { Rule } from '../shared/decor';
 import { PartyGrid } from '../shared/PartyGrid';
-import { textStyle } from '../shared/text';
+import { textStyle, trackingFor } from '../shared/text';
 
 const PAD_X = 64;
 const CONTENT_WIDTH = 794 - PAD_X * 2;
@@ -31,7 +31,7 @@ export const LeftAligned: React.FC<LayoutProps> = ({ data, visibility: v, palett
               style={{
                 margin: 0,
                 color: palette.primary,
-                letterSpacing: '0.02em',
+                ...trackingFor(data.universityName, '0.02em'),
                 ...textStyle(data.universityName, overrides.universityName, fonts, {
                   size: 38,
                   family: 'heading',
@@ -56,8 +56,7 @@ export const LeftAligned: React.FC<LayoutProps> = ({ data, visibility: v, palett
               fontSize: 26,
               fontWeight: 600,
               color: palette.primary,
-              textTransform: 'uppercase',
-              letterSpacing: '0.12em',
+              ...trackingFor(data.documentType, '0.12em', true),
               overflowWrap: 'anywhere',
             }}
           >

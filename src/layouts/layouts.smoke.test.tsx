@@ -6,6 +6,7 @@ import { getPalette, palettes } from './palettes';
 import { fontPairs, getFontPair } from './fonts';
 import { CoverCanvas, type CoverCanvasProps } from './CoverCanvas';
 import { A4_HEIGHT, A4_WIDTH } from './constants';
+import { BENGALI_COVER_DATA } from './stressData';
 import { DEFAULT_COVER_DATA, DEFAULT_OVERRIDES, DEFAULT_VISIBILITY } from '@/constants/cover-page';
 import type { CoverLayout } from './types';
 import type { VisibilityState } from '@/types/cover-page';
@@ -23,6 +24,28 @@ function propsFor(layout: CoverLayout, patch: Partial<CoverCanvasProps> = {}): C
     options: { dateBorder: false },
     ...patch,
   };
+}
+
+/**
+ * Bengali text nodes that inherit letter-spacing or uppercase. Walks up from each Bengali text node and
+ * takes the nearest explicit inline value, like CSS inheritance does (jsdom does not compute it).
+ */
+function trackedBengali(root: HTMLElement): string[] {
+  const bad: string[] = [];
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const text = node.textContent ?? '';
+    if (!/[\u0980-\u09FF]/.test(text)) continue;
+    let spacing = '';
+    let transform = '';
+    for (let el = node.parentElement; el && el !== root.parentElement; el = el.parentElement) {
+      if (!spacing && el.style.letterSpacing) spacing = el.style.letterSpacing;
+      if (!transform && el.style.textTransform) transform = el.style.textTransform;
+    }
+    const spaced = spacing !== '' && !['normal', '0', '0px', '0em'].includes(spacing);
+    if (spaced || transform === 'uppercase') bad.push(`${text.slice(0, 24)} (letter-spacing: ${spacing || 'none'}, text-transform: ${transform || 'none'})`);
+  }
+  return bad;
 }
 
 describe.each(layouts.map((l) => [l.id, l] as const))('layout %s', (_id, layout) => {
@@ -69,6 +92,13 @@ describe.each(layouts.map((l) => [l.id, l] as const))('layout %s', (_id, layout)
       expect(without.container.textContent, `${flag} off`).not.toContain(value);
       without.unmount();
     }
+  });
+
+  it('keeps letter-spacing and uppercase off Bengali text in every field', () => {
+    const { container } = render(<CoverCanvas {...propsFor(layout, { data: BENGALI_COVER_DATA })} />);
+    const canvas = container.querySelector('[data-cover-canvas]') as HTMLElement;
+    expect(canvas.textContent).toContain(BENGALI_COVER_DATA.projectTitle);
+    expect(trackedBengali(canvas)).toEqual([]);
   });
 
   it('shows the logo when visible and removes it when it fails to load', () => {

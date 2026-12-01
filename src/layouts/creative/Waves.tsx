@@ -1,7 +1,7 @@
 import React from 'react';
 import type { LayoutProps } from '../types';
 import { Logo } from '../shared/Logo';
-import { textStyle } from '../shared/text';
+import { textStyle, trackingFor } from '../shared/text';
 import { Decor, Parties } from './common';
 import { headCw, r1 } from './helpers';
 import { PAGE_H, PAGE_W, layoutBits } from '../shared/page';
@@ -99,8 +99,7 @@ export const Waves: React.FC<LayoutProps> = ({ data, visibility: v, palette, fon
                 fontFamily: fonts.heading,
                 fontSize: 15,
                 fontWeight: 700,
-                letterSpacing: '0.16em',
-                textTransform: 'uppercase',
+                ...trackingFor(data.documentType, '0.16em', true),
                 overflowWrap: 'anywhere',
               }}
             >

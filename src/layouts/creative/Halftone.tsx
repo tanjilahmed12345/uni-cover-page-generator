@@ -1,7 +1,7 @@
 import React from 'react';
 import type { LayoutProps } from '../types';
 import { Logo } from '../shared/Logo';
-import { textStyle } from '../shared/text';
+import { textStyle, trackingFor } from '../shared/text';
 import { Decor, Parties } from './common';
 import { displayWeight, headCw, outlinedText, r1 } from './helpers';
 import { PAGE_H, PAGE_W, layoutBits } from '../shared/page';
@@ -70,8 +70,7 @@ export const Halftone: React.FC<LayoutProps> = ({ data, visibility: v, palette, 
                     minWidth: 0,
                     maxWidth: nameWidth(showLogo, logo.width),
                     ...outlinedText(palette.ink, palette.paper, 2),
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.04em',
+                    ...trackingFor(data.universityName, '0.04em', true),
                     ...textStyle(data.universityName, overrides.universityName, fonts, {
                       size: 34,
                       minSize: 18,
@@ -103,8 +102,7 @@ export const Halftone: React.FC<LayoutProps> = ({ data, visibility: v, palette, 
                 fontFamily: fonts.heading,
                 fontWeight: weight === 400 ? 400 : 700,
                 fontSize: 22,
-                letterSpacing: '0.12em',
-                textTransform: 'uppercase',
+                ...trackingFor(data.documentType, '0.12em', true),
                 overflowWrap: 'anywhere',
               }}
             >
@@ -116,8 +114,7 @@ export const Halftone: React.FC<LayoutProps> = ({ data, visibility: v, palette, 
               style={{
                 margin: 0,
                 ...outlinedText(palette.primary, palette.paper, 3),
-                textTransform: 'uppercase',
-                letterSpacing: '-0.005em',
+                ...trackingFor(data.projectTitle, '-0.005em', true),
                 ...textStyle(data.projectTitle, overrides.projectTitle, fonts, {
                   size: 92,
                   minSize: 28,

@@ -12,6 +12,7 @@
  *   node scripts/check-layout-overflow.mjs --layout classic-foo  # one or more ids (comma separated)
  *   node scripts/check-layout-overflow.mjs --url http://localhost:4173   # use a running server
  *   node scripts/check-layout-overflow.mjs --shots tmp/shots     # also save a PNG per layout and mode
+ *   node scripts/check-layout-overflow.mjs --bengali             # also check with Bengali in every field (&sample=bn)
  *   CHROME_PATH=/path/to/chrome node scripts/check-layout-overflow.mjs
  *
  * Opt-outs for intentional effects: put `data-allow-overflow` on an element (or an ancestor) that
@@ -28,7 +29,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 function parseArgs(argv) {
-  const args = { layouts: [], url: null, shots: null, chrome: process.env.CHROME_PATH ?? null, stress: true };
+  const args = { layouts: [], url: null, shots: null, chrome: process.env.CHROME_PATH ?? null, stress: true, bengali: false };
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
     if (a === '--layout') args.layouts.push(...argv[++i].split(',').filter(Boolean));
@@ -36,6 +37,7 @@ function parseArgs(argv) {
     else if (a === '--shots') args.shots = argv[++i];
     else if (a === '--chrome') args.chrome = argv[++i];
     else if (a === '--no-stress') args.stress = false;
+    else if (a === '--bengali') args.bengali = true;
     else if (a === '--help' || a === '-h') {
       console.log('See the header of scripts/check-layout-overflow.mjs for usage.');
       process.exit(0);
@@ -273,6 +275,7 @@ async function main() {
     if (args.shots) fs.mkdirSync(args.shots, { recursive: true });
 
     const modes = args.stress ? [['sample', ''], ['stress', '&stress=1&dateBorder=1']] : [['sample', '']];
+    if (args.bengali) modes.push(['bengali', '&sample=bn']);
     let failures = 0;
     for (const id of ids) {
       for (const [mode, extra] of modes) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { estimateLines, fitFontSize, textStyle } from './text';
+import { bengaliSafe, estimateLines, fitFontSize, hasBengali, textStyle, trackingFor, upperFor } from './text';
 import { fontPairs } from '../fonts';
 import type { FontOverride } from '../types';
 
@@ -88,5 +88,74 @@ describe('textStyle', () => {
 
   it('falls back to the heading font when the pair has no accent font', () => {
     expect(textStyle('x', AUTO, { ...fonts, accent: undefined }, { ...opts, family: 'accent' }).fontFamily).toBe(fonts.heading);
+  });
+});
+
+describe('hasBengali', () => {
+  it('detects Bengali letters, digits and conjuncts', () => {
+    expect(hasBengali('ঢাকা বিশ্ববিদ্যালয়')).toBe(true);
+    expect(hasBengali('CSE ৪১০২')).toBe(true);
+    expect(hasBengali('Dhaka University (ঢাবি)')).toBe(true);
+  });
+
+  it('is false for Latin text, other scripts and empty values', () => {
+    expect(hasBengali('Dhaka University 2026')).toBe(false);
+    expect(hasBengali('جامعة')).toBe(false);
+    expect(hasBengali('')).toBe(false);
+    expect(hasBengali(undefined)).toBe(false);
+    expect(hasBengali(null)).toBe(false);
+  });
+});
+
+describe('trackingFor', () => {
+  it('returns the spacing for English text, unchanged', () => {
+    expect(trackingFor('Final Report', '0.2em')).toEqual({ letterSpacing: '0.2em' });
+    expect(trackingFor('Final Report', '-0.01em')).toEqual({ letterSpacing: '-0.01em' });
+  });
+
+  it('adds uppercase on request', () => {
+    expect(trackingFor('Final Report', '0.2em', true)).toEqual({ letterSpacing: '0.2em', textTransform: 'uppercase' });
+  });
+
+  it('returns nothing for Bengali, also when mixed with English', () => {
+    expect(trackingFor('চূড়ান্ত প্রতিবেদন', '0.2em', true)).toEqual({});
+    expect(trackingFor('Report প্রতিবেদন', '0.2em')).toEqual({});
+  });
+
+  it('treats missing text like English (static labels keep their tracking)', () => {
+    expect(trackingFor(undefined, '0.1em', true)).toEqual({ letterSpacing: '0.1em', textTransform: 'uppercase' });
+  });
+});
+
+describe('upperFor', () => {
+  it('uppercases English only', () => {
+    expect(upperFor('Report')).toEqual({ textTransform: 'uppercase' });
+    expect(upperFor('প্রতিবেদন')).toEqual({});
+  });
+});
+
+describe('bengaliSafe', () => {
+  const style = { letterSpacing: '0.1em', textTransform: 'uppercase' as const, fontWeight: 700, color: '#123456' };
+
+  it('keeps the style untouched for English', () => {
+    expect(bengaliSafe('Report', style)).toBe(style);
+  });
+
+  it('drops only letterSpacing and textTransform for Bengali', () => {
+    expect(bengaliSafe('প্রতিবেদন', style)).toEqual({ fontWeight: 700, color: '#123456' });
+    expect(style.letterSpacing).toBe('0.1em');
+  });
+
+  it('passes undefined through', () => {
+    expect(bengaliSafe('প্রতিবেদন', undefined)).toBeUndefined();
+  });
+});
+
+describe('textStyle tracking', () => {
+  it('never sets letter-spacing, text-transform or font-variant itself', () => {
+    const s = textStyle('প্রকৌশল', AUTO, fonts, { size: 32, family: 'heading', width: 600 });
+    expect(s).not.toHaveProperty('letterSpacing');
+    expect(s).not.toHaveProperty('textTransform');
+    expect(s).not.toHaveProperty('fontVariant');
   });
 });

@@ -75,9 +75,14 @@ export function rowStyle(columns: string): React.CSSProperties {
   return { display: 'grid', gridTemplateColumns: columns };
 }
 
-/** Table cell style shared by the table-based layouts. */
+/**
+ * Table cell style shared by the table-based layouts. A single-column grid with `alignContent: center`
+ * centres the content vertically in the stretched row (cells hold one text node or one element).
+ */
 export function cellStyle(palette: Palette, extra?: React.CSSProperties): React.CSSProperties {
   return {
+    display: 'grid',
+    alignContent: 'center',
     borderRight: `1px solid ${palette.primary}`,
     borderBottom: `1px solid ${palette.primary}`,
     padding: '10px 14px',

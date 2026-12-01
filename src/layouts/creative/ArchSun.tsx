@@ -1,7 +1,7 @@
 import React from 'react';
 import type { LayoutProps } from '../types';
 import { Logo } from '../shared/Logo';
-import { textStyle } from '../shared/text';
+import { textStyle, trackingFor } from '../shared/text';
 import { Decor, Parties } from './common';
 import { headCw } from './helpers';
 import { PAGE_H, PAGE_W, layoutBits } from '../shared/page';
@@ -87,8 +87,7 @@ export const ArchSun: React.FC<LayoutProps> = ({ data, visibility: v, palette, f
                 fontFamily: fonts.body,
                 fontSize: 16,
                 fontWeight: 700,
-                letterSpacing: '0.24em',
-                textTransform: 'uppercase',
+                ...trackingFor(data.documentType, '0.24em', true),
                 overflowWrap: 'anywhere',
               }}
             >

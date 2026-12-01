@@ -1,7 +1,7 @@
 import React from 'react';
 import type { LayoutProps } from '../types';
 import { Logo } from '../shared/Logo';
-import { textStyle } from '../shared/text';
+import { textStyle, trackingFor } from '../shared/text';
 import { buildSubmittedBy, buildSubmittedTo, type FieldItem } from '../shared/party';
 import { Decor } from './common';
 import { headCw, labelFont } from './helpers';
@@ -141,8 +141,7 @@ export const Blueprint: React.FC<LayoutProps> = ({ data, visibility: v, palette,
                     margin: 0,
                     minWidth: 0,
                     color: palette.primary,
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.02em',
+                    ...trackingFor(data.universityName, '0.02em', true),
                     ...textStyle(data.universityName, overrides.universityName, fonts, {
                       size: 28,
                       family: 'heading',
@@ -210,8 +209,7 @@ export const Blueprint: React.FC<LayoutProps> = ({ data, visibility: v, palette,
                     fontSize: 20,
                     fontWeight: 700,
                     color: palette.primary,
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.04em',
+                    ...trackingFor(data.documentType, '0.04em', true),
                     lineHeight: 1.2,
                     overflowWrap: 'anywhere',
                   }}
