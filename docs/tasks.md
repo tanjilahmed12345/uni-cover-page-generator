@@ -15,7 +15,7 @@ The owner granted full autonomy on 2026-12-02: "add as much as possible cover pa
 - Inline styles or CSS variables for theme colours (not Tailwind class strings), so palettes are data and html2canvas renders them reliably.
 
 ## Tasks
-- C01 PLANNED Foundation: layout engine and registry, fixed A4 canvas plus scaled preview, font loading, palette and font pairing system, gallery UI with live thumbnails, category filter and search, localStorage autosave, export at native size after fonts load, Vitest setup, and the 3 existing layouts ported.
+- C01 IN_PROGRESS Foundation: layout engine and registry, fixed A4 canvas plus scaled preview, font loading, palette and font pairing system, gallery UI with live thumbnails, category filter and search, localStorage autosave, export at native size after fonts load, Vitest setup, and the 3 existing layouts ported.
 - C02 PLANNED Layout pack A: Classic and Formal (about 10 layouts).
 - C03 PLANNED Layout pack B: Modern and Corporate (about 10 layouts).
 - C04 PLANNED Layout pack C: Creative and Geometric (about 10 layouts).
