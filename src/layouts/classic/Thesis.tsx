@@ -39,7 +39,7 @@ export const Thesis: React.FC<LayoutProps> = (p) => {
       <section style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 30, width: '100%' }}>
         {hasTitle && (
           <>
-            <ProjectTitle p={p} size={40} width={WIDTH - 40} maxLines={5} maxHeight={240} charWidth={0.56} style={{ lineHeight: 1.22 }} />
+            <ProjectTitle p={p} size={40} width={WIDTH - 40} maxLines={5} maxHeight={240} charWidth={0.56} style={{ lineHeight: 1.3 }} />
             <div aria-hidden="true" style={{ width: 150, borderTop: `3px solid ${palette.primary}`, paddingTop: 3 }}>
               <div style={{ borderTop: `1px solid ${palette.primary}` }} />
             </div>

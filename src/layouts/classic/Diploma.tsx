@@ -120,7 +120,7 @@ export const Diploma: React.FC<LayoutProps> = (p) => {
             width={WIDTH}
             family="accent"
             charWidth={0.42}
-            style={{ fontWeight: 400, lineHeight: 1.15, marginTop: 4 }}
+            style={{ fontWeight: 400, lineHeight: 1.32, marginTop: 4 }}
           />
         </header>
 

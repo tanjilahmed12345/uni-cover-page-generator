@@ -81,7 +81,7 @@ export const GothicHall: React.FC<LayoutProps> = (p) => {
             }}
           >
             <Logo logo={logo} visible={v.logo} maxSize={104} />
-            <UniName p={p} size={31} width={AW - 76} maxLines={4} maxHeight={132} charWidth={0.5} weight={700} style={{ lineHeight: 1.15 }} />
+            <UniName p={p} size={31} width={AW - 76} maxLines={4} maxHeight={132} charWidth={0.5} weight={700} style={{ lineHeight: 1.32 }} />
           </div>
         </div>
       ) : (
@@ -89,7 +89,7 @@ export const GothicHall: React.FC<LayoutProps> = (p) => {
       )}
 
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, width: '100%' }}>
-        <DocType p={p} size={32} width={640} charWidth={0.5} style={{ fontWeight: 700, lineHeight: 1.15 }} />
+        <DocType p={p} size={32} width={640} charWidth={0.5} style={{ fontWeight: 700, lineHeight: 1.32 }} />
         <DiamondRule line={palette.accent} gem={palette.primary} width={260} />
         {course.length > 0 && (
           <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', columnGap: 30, rowGap: 2 }}>
@@ -121,7 +121,7 @@ export const GothicHall: React.FC<LayoutProps> = (p) => {
           <div style={{ display: 'grid', gridTemplateColumns: `repeat(${parties.length}, minmax(0, 1fr))`, columnGap: 22, textAlign: 'left' }}>
             {parties.map((x) => (
               <div key={x.title} style={{ minWidth: 0, borderTop: `3px double ${palette.primary}`, paddingTop: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <span style={{ fontFamily: fonts.heading, fontSize: 21, fontWeight: 700, color: palette.primary, lineHeight: 1.1 }}>{x.title}</span>
+                <span style={{ fontFamily: fonts.heading, fontSize: 21, fontWeight: 700, color: palette.primary, lineHeight: 1.45 }}>{x.title}</span>
                 <PartyLines p={p} items={x.items} nameSize={18.5} rowSize={15} gap={1} />
               </div>
             ))}

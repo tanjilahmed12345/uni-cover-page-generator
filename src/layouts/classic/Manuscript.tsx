@@ -105,7 +105,7 @@ export const Manuscript: React.FC<LayoutProps> = (p) => {
         {hasTitle && (
           <div style={{ display: 'flow-root', textAlign: 'left' }}>
             <h2 style={{ margin: 0, color: palette.ink, ...ts, lineHeight: `${lineH}px` }}>
-              <span
+              <span data-allow-overflow
                 style={{
                   float: 'left',
                   fontSize: capSize,

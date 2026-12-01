@@ -47,6 +47,7 @@ export const UniName: React.FC<TextOpts> = ({
           maxHeight,
           charWidth,
         }),
+        lineHeight: 1.3,
         ...style,
       }}
     >
@@ -83,6 +84,7 @@ export const ProjectTitle: React.FC<TextOpts> = ({
           maxHeight,
           charWidth,
         }),
+        lineHeight: 1.3,
         ...style,
       }}
     >
@@ -117,6 +119,7 @@ export const DocType: React.FC<{
         color: p.palette.primary,
         fontWeight: 600,
         ...fitted,
+        lineHeight: 1.3,
         fontFamily: base,
         ...style,
       }}

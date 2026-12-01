@@ -40,7 +40,8 @@ export const Letterhead: React.FC<LayoutProps> = (p) => {
       }}
     >
       {showStrip ? (
-          <header style={{ borderBottom: `3px solid ${palette.primary}`, paddingBottom: 18, position: 'relative' }}>
+        <div>
+          <header style={{ borderBottom: `3px solid ${palette.primary}`, paddingBottom: 18 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 22 }}>
               <Logo logo={logo} visible={v.logo} maxSize={LOGO} />
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0, flex: 1 }}>
@@ -58,8 +59,9 @@ export const Letterhead: React.FC<LayoutProps> = (p) => {
                 )}
               </div>
             </div>
-            <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: -8, borderTop: `1px solid ${palette.accent}` }} />
           </header>
+          <div aria-hidden="true" style={{ marginTop: 4, borderTop: `1px solid ${palette.accent}` }} />
+        </div>
       ) : (
         <div />
       )}
@@ -74,7 +76,7 @@ export const Letterhead: React.FC<LayoutProps> = (p) => {
             style={{ textTransform: 'uppercase', letterSpacing: '0.22em', fontWeight: 600, color: palette.secondary }}
           />
           {hasTitle && <div aria-hidden="true" style={{ width: 56, height: 4, background: palette.accent }} />}
-          <ProjectTitle p={p} size={40} width={WIDTH} maxLines={5} maxHeight={270} charWidth={0.56} style={{ lineHeight: 1.2 }} />
+          <ProjectTitle p={p} size={40} width={WIDTH} maxLines={5} maxHeight={270} charWidth={0.56} style={{ lineHeight: 1.3 }} />
           {course.length > 0 && (
             <div style={{ display: 'grid', gridTemplateColumns: '130px minmax(0, 1fr)', rowGap: 8, columnGap: 14, alignItems: 'baseline', marginTop: 8 }}>
               {course.map((row) => (

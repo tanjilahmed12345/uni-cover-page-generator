@@ -54,11 +54,11 @@ const Ribbon: React.FC<{ p: LayoutProps }> = ({ p }) => {
   );
   const Fold: React.FC<{ side: 'left' | 'right' }> = ({ side }) => (
     <svg aria-hidden="true" width={12} height={18} viewBox="0 0 12 18" style={{ position: 'absolute', bottom: 0, [side]: 0, transform: side === 'right' ? 'scaleX(-1)' : undefined }}>
-      <path d="M0 0 H12 V18 Z" fill={palette.ink} />
+      <path d="M0 0 H12 V18 Z" fill={palette.isDark ? palette.paper : palette.ink} />
     </svg>
   );
   return (
-    <div style={{ position: 'relative', width: BODY_W, paddingBottom: 18 }}>
+    <div data-allow-overflow style={{ position: 'relative', width: BODY_W, paddingBottom: 18 }}>
       <Tail side="left" />
       <Tail side="right" />
       <Fold side="left" />
