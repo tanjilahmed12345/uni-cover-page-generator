@@ -1,4 +1,5 @@
 import type { CoverPageData, VisibilityState } from '@/types/cover-page';
+import type { FontOverride } from '@/layouts/types';
 import universityLogo from '@/assets/university-logo.png';
 
 export const DOCUMENT_TYPES = [
@@ -9,39 +10,25 @@ export const DOCUMENT_TYPES = [
   'Dissertation',
 ] as const;
 
-export const UNIVERSITY_NAME_FONT_SIZES = [
-  { value: 'text-2xl', label: 'Small' },
-  { value: 'text-3xl', label: 'Medium' },
-  { value: 'text-4xl', label: 'Large' },
-  { value: 'text-5xl', label: 'X-Large' },
-  { value: 'text-6xl', label: 'XX-Large' },
-] as const;
-
-export const PROJECT_TITLE_FONT_SIZES = [
-  { value: 'text-xl', label: 'Small' },
-  { value: 'text-2xl', label: 'Medium' },
-  { value: 'text-3xl', label: 'Large' },
-  { value: 'text-4xl', label: 'X-Large' },
-  { value: 'text-5xl', label: 'XX-Large' },
+export const FONT_SIZE_OPTIONS = [
+  { value: 'xs', label: 'Extra small' },
+  { value: 'sm', label: 'Small' },
+  { value: 'auto', label: 'Layout default' },
+  { value: 'lg', label: 'Large' },
+  { value: 'xl', label: 'X-Large' },
+  { value: 'xxl', label: 'XX-Large' },
 ] as const;
 
 export const FONT_FAMILY_OPTIONS = [
-  { value: 'font-serif', label: 'Serif' },
-  { value: 'font-sans', label: 'Sans' },
-  { value: 'font-mono', label: 'Mono' },
+  { value: 'default', label: 'Layout font' },
+  { value: 'serif', label: 'Serif' },
+  { value: 'sans', label: 'Sans' },
+  { value: 'mono', label: 'Mono' },
 ] as const;
 
 export const FONT_STYLE_OPTIONS = [
-  { value: 'not-italic', label: 'Normal' },
+  { value: 'normal', label: 'Normal' },
   { value: 'italic', label: 'Italic' },
-] as const;
-
-export const TEMPLATE_CATEGORIES = [
-  'Classic',
-  'Modern',
-  'Creative',
-  'Professional',
-  'Minimalist',
 ] as const;
 
 export const DEFAULT_COVER_DATA: CoverPageData = {
@@ -67,16 +54,6 @@ export const DEFAULT_COVER_DATA: CoverPageData = {
     university: 'University of Codeforces',
   },
   submissionDate: new Date().toLocaleDateString('en-GB'),
-  styles: {
-    fontSize: {
-      title: 'text-4xl',
-      heading: 'text-2xl',
-      body: 'text-base',
-    },
-    fontFamily: 'font-serif',
-    primaryColor: 'text-primary',
-    accentColor: 'text-accent',
-  },
 };
 
 export const DEFAULT_VISIBILITY: VisibilityState = {
@@ -98,17 +75,16 @@ export const DEFAULT_VISIBILITY: VisibilityState = {
   submissionDate: true,
 };
 
-export const DEFAULT_FONT_STATE = {
-  universityNameFontSize: 'text-3xl',
-  universityNameFontFamily: 'font-serif',
-  universityNameFontStyle: 'not-italic',
-  projectTitleFontSize: 'text-xl',
-  projectTitleFontFamily: 'font-serif',
-  projectTitleFontStyle: 'not-italic',
+export const DEFAULT_FONT_OVERRIDE: FontOverride = {
+  size: 'auto',
+  family: 'default',
+  style: 'normal',
+};
+
+export const DEFAULT_OVERRIDES = {
+  universityName: DEFAULT_FONT_OVERRIDE,
+  projectTitle: DEFAULT_FONT_OVERRIDE,
 } as const;
 
-export const CANVAS_OPTIONS = {
-  scale: 2,
-  backgroundColor: '#ffffff',
-  logging: false,
-} as const;
+/** html2canvas scale for export. 794 px * 2 = 1588 px wide (about 190 dpi on A4). */
+export const EXPORT_SCALE = 2;
