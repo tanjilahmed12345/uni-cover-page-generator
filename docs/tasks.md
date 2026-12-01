@@ -25,4 +25,4 @@ The owner granted full autonomy on 2026-12-02: "add as much as possible cover pa
 - C06 DONE App UI polish: header/hero, responsive editor, mobile preview sheet, a11y, SEO meta, README.
 
 - C09 DONE (root cause: html-to-image floors font-size -0.1px and rounds baked widths; pinned via fontEmbedCSS; all 44 layouts 0.00-0.42) modern-corporate-report: export wraps the 52px Archivo title differently than the browser (check:export mean 8.05 vs ~1-2 elsewhere). Investigate the embedded Archivo face vs the page face and negative letter-spacing in foreignObject; fix so the export matches.
-- C10 IN_PROGRESS classic-gothic-hall course row wraps in export (flex-wrap row ancestor not widened); widen flex/grid ancestors of pinned text; add wrap-aware check to compare-export.
+- C10 DONE classic-gothic-hall course row wraps in export (flex-wrap row ancestor not widened); widen flex/grid ancestors of pinned text; add wrap-aware check to compare-export.
