@@ -23,6 +23,7 @@ export const ThesisTitlePage: React.FC<LayoutProps> = ({ data, visibility: v, pa
   const hasCourse = v.courseCode || v.courseTitle;
   const hasTop = v.documentType || hasCourse || v.projectTitle || by.length > 0;
   const hasFoot = showLogo || v.universityName || affiliation.length > 0 || v.submissionDate;
+  const monthYear = formatMonthYear(data.submissionDate);
   const text = (size: number, extra?: React.CSSProperties): React.CSSProperties => ({ margin: 0, fontSize: size, color: palette.ink, overflowWrap: 'anywhere', ...extra });
 
   return (
@@ -142,7 +143,9 @@ export const ThesisTitlePage: React.FC<LayoutProps> = ({ data, visibility: v, pa
           )}
           {v.submissionDate && (
             <div style={options.dateBorder ? { borderTop: `1px solid ${palette.primary}`, paddingTop: 12, minWidth: 200 } : undefined}>
-              <p style={text(16, { fontWeight: 600 })}>{formatMonthYear(data.submissionDate)}</p>
+              <p style={text(16, { fontWeight: 600 })}>{monthYear}</p>
+              {/* The exact date stays visible (small) so no information typed by the user is lost. */}
+              {monthYear !== data.submissionDate.trim() && <p style={text(13, { marginTop: 2, color: palette.muted })}>{data.submissionDate}</p>}
             </div>
           )}
         </footer>

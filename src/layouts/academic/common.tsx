@@ -107,9 +107,9 @@ export function caps(palette: Palette, size = 12, spacing = '0.16em'): React.CSS
  */
 export const headingRoom: React.CSSProperties = { lineHeight: 1.35, paddingBottom: '0.12em' };
 
-/** Column widths (percent) for a one-row member table: wide name, wider ID, equal rest. */
+/** Column widths (percent) for a one-row member table: wide name, wide ID and department, equal rest. */
 export function columnShares(items: FieldItem[]): number[] {
-  const weights = items.map((i) => (i.isName ? 2 : i.key === 'submittedById' ? 1.7 : 1));
+  const weights = items.map((i) => (i.isName ? 1.9 : i.key === 'submittedById' ? 1.6 : i.key === 'submittedByProgram' ? 1.5 : 1));
   const total = weights.reduce((a, b) => a + b, 0) || 1;
   return weights.map((w) => (w / total) * 100);
 }

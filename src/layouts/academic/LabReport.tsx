@@ -40,12 +40,12 @@ export const LabReport: React.FC<LayoutProps> = ({ data, visibility: v, palette,
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'flex-start',
-        gap: 40,
+        gap: 32,
         textAlign: 'left',
       }}
     >
       {hasHeader ? (
-        <header style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, textAlign: 'center', minHeight: 0 }}>
+        <header style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, textAlign: 'center', flexShrink: 0 }}>
           <Logo logo={logo} visible={showLogo} maxSize={88} />
           {v.universityName && (
             <h1
@@ -106,7 +106,7 @@ export const LabReport: React.FC<LayoutProps> = ({ data, visibility: v, palette,
                           weight: 600,
                           width: VALUE_WIDTH,
                           maxLines: 6,
-                          maxHeight: 230,
+                          maxHeight: 200,
                           charWidth: 0.58,
                         }),
                       }}
