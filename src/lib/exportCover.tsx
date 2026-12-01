@@ -7,7 +7,7 @@ import { CoverCanvas, type CoverCanvasProps } from '@/layouts/CoverCanvas';
 import { A4_HEIGHT, A4_HEIGHT_MM, A4_WIDTH, A4_WIDTH_MM } from '@/layouts/constants';
 import { primaryFamily } from '@/layouts/fonts';
 import { EXPORT_SCALE } from '@/constants/cover-page';
-import { buildFontEmbedCSS, collectFontFamilies } from '@/lib/embedFonts';
+import { buildFontEmbedCSS, collectFontFamilies, pinFontSizes } from '@/lib/embedFonts';
 
 export type ImageFormat = 'png' | 'jpg' | 'webp';
 
@@ -101,20 +101,26 @@ export function isBlankCanvas(canvas: HTMLCanvasElement): boolean {
  * SVG image cannot use the page's fonts.
  */
 async function captureWithForeignObject(node: HTMLElement, props: CoverCanvasProps): Promise<HTMLCanvasElement> {
-  const fontEmbedCSS = await buildFontEmbedCSS(collectFontFamilies(node), node.textContent ?? '');
-  const options = {
-    pixelRatio: EXPORT_SCALE,
-    width: A4_WIDTH,
-    height: A4_HEIGHT,
-    backgroundColor: props.palette.paper,
-    fontEmbedCSS,
-  };
-  // WebKit often paints the first foreignObject draw without its images/fonts; a throw-away first
-  // pass warms its caches (known html-to-image workaround).
-  if (isWebKit()) await withTimeout(toCanvas(node, options), CAPTURE_TIMEOUT_MS, 'foreignObject warm-up');
-  const canvas = await withTimeout(toCanvas(node, options), CAPTURE_TIMEOUT_MS, 'foreignObject capture');
-  if (isBlankCanvas(canvas)) throw new Error('foreignObject export produced a blank image');
-  return canvas;
+  const fontCSS = await buildFontEmbedCSS(collectFontFamilies(node), node.textContent ?? '');
+  // html-to-image shrinks every font-size by up to 1.1px; pin the real sizes (see pinFontSizes).
+  const { css: sizeCSS, unpin } = pinFontSizes(node);
+  try {
+    const options = {
+      pixelRatio: EXPORT_SCALE,
+      width: A4_WIDTH,
+      height: A4_HEIGHT,
+      backgroundColor: props.palette.paper,
+      fontEmbedCSS: `${fontCSS}\n${sizeCSS}`,
+    };
+    // WebKit often paints the first foreignObject draw without its images/fonts; a throw-away first
+    // pass warms its caches (known html-to-image workaround).
+    if (isWebKit()) await withTimeout(toCanvas(node, options), CAPTURE_TIMEOUT_MS, 'foreignObject warm-up');
+    const canvas = await withTimeout(toCanvas(node, options), CAPTURE_TIMEOUT_MS, 'foreignObject capture');
+    if (isBlankCanvas(canvas)) throw new Error('foreignObject export produced a blank image');
+    return canvas;
+  } finally {
+    unpin();
+  }
 }
 
 /** Fallback renderer: html2canvas (re-implements layout, so text can sit a few px off). Lazy loaded. */

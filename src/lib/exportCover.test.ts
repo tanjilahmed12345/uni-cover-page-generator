@@ -16,6 +16,7 @@ import { getPalette } from '@/layouts/palettes';
 import { getFontPair } from '@/layouts/fonts';
 import { DEFAULT_COVER_DATA, DEFAULT_OVERRIDES, DEFAULT_VISIBILITY } from '@/constants/cover-page';
 import type { CoverCanvasProps } from '@/layouts/CoverCanvas';
+import { PIN_FONT_SIZE_ATTR } from '@/lib/embedFonts';
 import { CAPTURE_TIMEOUT_MS, canvasToPdf, exportImage, isBlankCanvas, renderCoverToCanvas, safeFileName, withTimeout } from './exportCover';
 
 describe('safeFileName', () => {
@@ -123,12 +124,25 @@ describe('isBlankCanvas', () => {
 describe('renderCoverToCanvas', () => {
   it('uses html-to-image at the A4 native size and scale 2 with the embedded fonts, and not html2canvas', async () => {
     const canvas = fakeCanvas();
-    toCanvasMock.mockResolvedValue(canvas);
+    let stampedDuringCapture = 0;
+    toCanvasMock.mockImplementation((node: HTMLElement) => {
+      stampedDuringCapture = node.querySelectorAll(`[${PIN_FONT_SIZE_ATTR}]`).length;
+      return Promise.resolve(canvas);
+    });
     await expect(renderCoverToCanvas(props)).resolves.toBe(canvas);
     expect(toCanvasMock).toHaveBeenCalledTimes(1);
     const [node, options] = toCanvasMock.mock.calls[0];
     expect((node as HTMLElement).getAttribute('data-cover-canvas')).toBe(layout.id);
-    expect(options).toMatchObject({ pixelRatio: 2, width: 794, height: 1123, backgroundColor: props.palette.paper, fontEmbedCSS: '@font-face{}' });
+    expect(options).toMatchObject({ pixelRatio: 2, width: 794, height: 1123, backgroundColor: props.palette.paper });
+    // The embedded font CSS comes first, followed by the exact-font-size rules.
+    expect(options.fontEmbedCSS).toMatch(/^@font-face\{\}\n/);
+    expect(options.fontEmbedCSS).toContain(`[${PIN_FONT_SIZE_ATTR}=`);
+    expect(options.fontEmbedCSS).toContain('{font-size:');
+    expect(options.fontEmbedCSS).toContain('!important}');
+    // Elements carry the size stamp while html-to-image clones them, and the stamps are gone afterwards.
+    expect(stampedDuringCapture).toBeGreaterThan(0);
+    expect((node as HTMLElement).hasAttribute(PIN_FONT_SIZE_ATTR)).toBe(false);
+    expect((node as HTMLElement).querySelectorAll(`[${PIN_FONT_SIZE_ATTR}]`)).toHaveLength(0);
     expect(html2canvasMock).not.toHaveBeenCalled();
     // The offscreen host is removed again.
     expect(document.querySelector('[data-cover-canvas]')).toBeNull();

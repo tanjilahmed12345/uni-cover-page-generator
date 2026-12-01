@@ -6,6 +6,8 @@ import {
   faceCoversText,
   parseFontFaces,
   parseUnicodeRange,
+  PIN_FONT_SIZE_ATTR,
+  pinFontSizes,
   selectFaces,
 } from './embedFonts';
 
@@ -122,6 +124,47 @@ describe('collectFontFamilies', () => {
     expect(families.has('Playfair Display')).toBe(true);
     expect(families.has('Source Sans 3')).toBe(true);
     expect(families.has('serif')).toBe(true);
+  });
+});
+
+describe('pinFontSizes', () => {
+  const build = () => {
+    const root = document.createElement('div');
+    root.style.fontSize = '16px';
+    const title = document.createElement('h1');
+    title.style.fontSize = '52px';
+    const small = document.createElement('p');
+    small.style.fontSize = '15.5px';
+    root.append(title, small);
+    document.body.appendChild(root);
+    return { root, title, small };
+  };
+
+  it('emits one !important rule per distinct size, with the exact size', () => {
+    const { root } = build();
+    const { css, unpin } = pinFontSizes(root);
+    unpin();
+    root.remove();
+    const rules = css.split('\n').sort();
+    expect(rules).toEqual(
+      [
+        `[${PIN_FONT_SIZE_ATTR}="15.5px"]{font-size:15.5px!important}`,
+        `[${PIN_FONT_SIZE_ATTR}="16px"]{font-size:16px!important}`,
+        `[${PIN_FONT_SIZE_ATTR}="52px"]{font-size:52px!important}`,
+      ].sort(),
+    );
+  });
+
+  it('stamps the root and its descendants and unpin removes the stamps', () => {
+    const { root, title, small } = build();
+    const { unpin } = pinFontSizes(root);
+    expect(root.getAttribute(PIN_FONT_SIZE_ATTR)).toBe('16px');
+    expect(title.getAttribute(PIN_FONT_SIZE_ATTR)).toBe('52px');
+    expect(small.getAttribute(PIN_FONT_SIZE_ATTR)).toBe('15.5px');
+    unpin();
+    expect(root.querySelectorAll(`[${PIN_FONT_SIZE_ATTR}]`)).toHaveLength(0);
+    expect(root.hasAttribute(PIN_FONT_SIZE_ATTR)).toBe(false);
+    root.remove();
   });
 });
 

@@ -86,6 +86,34 @@ export function collectFontFamilies(root: HTMLElement): Set<string> {
   return families;
 }
 
+/** Attribute stamped on elements while their exact font size is pinned for an export. */
+export const PIN_FONT_SIZE_ATTR = 'data-export-fs';
+
+/**
+ * html-to-image copies every element's computed style into the clone, but rewrites `font-size` to
+ * `floor(size) - 0.1` px (a workaround for an old Chrome rounding bug; see `cloneCSSStyle` in
+ * html-to-image 1.11.x). A 52px title becomes 51.9px and 15.5px text becomes 14.9px, so lines come
+ * out a little narrower than in the browser and any line that only just fitted its box wraps
+ * differently. The clone's inline style cannot be changed from outside, but a stylesheet rule with
+ * `!important` beats it, so: stamp each element with its real size, and return one rule per distinct
+ * size to append to the embedded CSS. `unpin` removes the stamps again (call it in a `finally`).
+ */
+export function pinFontSizes(root: HTMLElement): { css: string; unpin: () => void } {
+  const sizes = new Set<string>();
+  const stamped: Element[] = [];
+  const pin = (el: Element) => {
+    const size = getComputedStyle(el).fontSize;
+    if (!/^[\d.]+px$/.test(size)) return;
+    el.setAttribute(PIN_FONT_SIZE_ATTR, size);
+    stamped.push(el);
+    sizes.add(size);
+  };
+  pin(root);
+  root.querySelectorAll('*').forEach(pin);
+  const css = Array.from(sizes, (size) => `[${PIN_FONT_SIZE_ATTR}="${size}"]{font-size:${size}!important}`).join('\n');
+  return { css, unpin: () => stamped.forEach((el) => el.removeAttribute(PIN_FONT_SIZE_ATTR)) };
+}
+
 // Module-level caches: the stylesheet text and the font files do not change within a session, so a
 // second export (or another layout using the same fonts) is instant. Failed fetches are evicted.
 const cssCache = new Map<string, Promise<string>>();
