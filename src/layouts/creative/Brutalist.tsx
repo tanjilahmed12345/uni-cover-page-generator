@@ -27,8 +27,10 @@ export const Brutalist: React.FC<LayoutProps> = ({ data, visibility: v, palette,
 
   // Sizes for the oversized texts, fitted by the same estimate textStyle uses.
   const codeCw = headCw(fonts, undefined, true) + 0.04;
-  const codeSize = fitFontSize(data.courseCode, { maxSize: 150, minSize: 40, width: heroLeftW - 8, maxLines: 1, charWidth: codeCw });
-  const typeSize = fitFontSize(data.documentType, { maxSize: 78, minSize: 26, width: heroLeftW - 8, maxLines: 3, charWidth: codeCw, lineHeight: 1.2, maxHeight: 160 });
+  const codeSize = fitFontSize(data.courseCode, { maxSize: 150, minSize: 24, width: heroLeftW - 8, maxLines: 1, charWidth: codeCw });
+  const typeSize = fitFontSize(data.documentType, { maxSize: 78, minSize: 20, width: heroLeftW - 8, maxLines: 3, charWidth: codeCw, lineHeight: 1.2, maxHeight: 160 });
+
+  const courseTitleSize = fitFontSize(data.courseTitle, { maxSize: 26, minSize: 13, width: INNER_W - LEFT_W - 18 - 2 * BORDER - 32, maxLines: 5, charWidth: codeCw, lineHeight: 1.1 });
 
   const stripCss: React.CSSProperties = {
     background: ink,
@@ -38,7 +40,8 @@ export const Brutalist: React.FC<LayoutProps> = ({ data, visibility: v, palette,
     fontSize: 18,
     letterSpacing: '0.12em',
     textTransform: 'uppercase',
-    padding: '6px 14px',
+    padding: '9px 14px',
+    lineHeight: 1,
   };
 
   const partyCell = (title: string, items: typeof by, basis: string, last: boolean) => (
@@ -85,6 +88,7 @@ export const Brutalist: React.FC<LayoutProps> = ({ data, visibility: v, palette,
                   letterSpacing: '0.01em',
                   ...textStyle(data.universityName, overrides.universityName, fonts, {
                     size: 38,
+                    minSize: 18,
                     family: 'heading',
                     weight,
                     width: INNER_W - 40 - (showLogo ? logo.width + 16 + BORDER * 2 : 0),
@@ -169,7 +173,7 @@ export const Brutalist: React.FC<LayoutProps> = ({ data, visibility: v, palette,
               <span style={{ fontFamily: fonts.heading, fontWeight: weight === 400 ? 400 : 700, fontSize: 15, letterSpacing: '0.14em', textTransform: 'uppercase', color: onAccent }}>
                 Course Title
               </span>
-              <span style={{ fontFamily: fonts.heading, fontWeight: weight, fontSize: 26, lineHeight: 1.1, textTransform: 'uppercase', color: onAccent, overflowWrap: 'anywhere' }}>
+              <span style={{ fontFamily: fonts.heading, fontWeight: weight, fontSize: courseTitleSize, lineHeight: 1.1, textTransform: 'uppercase', color: onAccent, overflowWrap: 'anywhere' }}>
                 {data.courseTitle}
               </span>
             </div>
@@ -187,6 +191,7 @@ export const Brutalist: React.FC<LayoutProps> = ({ data, visibility: v, palette,
               textTransform: 'uppercase',
               ...textStyle(data.projectTitle, overrides.projectTitle, fonts, {
                 size: 56,
+                minSize: 26,
                 family: 'heading',
                 weight,
                 width: INNER_W - 48,

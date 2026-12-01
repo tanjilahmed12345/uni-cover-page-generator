@@ -72,7 +72,14 @@ const GLYPH_WIDTH: Record<string, number> = {
   'JetBrains Mono': 0.62,
   Fraunces: 0.6,
 };
-const UNCHANGED_BY_CASE = new Set(['Bebas Neue', 'Anton', 'JetBrains Mono']);
+/** Uppercase glyphs are wider than lowercase for most faces; Syne uppercase is very wide. */
+const GLYPH_WIDTH_UPPER: Record<string, number> = {
+  Syne: 1.02,
+  'Bebas Neue': 0.42,
+  Anton: 0.46,
+  'JetBrains Mono': 0.62,
+  Fraunces: 0.74,
+};
 
 /**
  * Average glyph width (fraction of font size) of the heading face, for `textStyle`'s fit estimate.
@@ -81,14 +88,14 @@ const UNCHANGED_BY_CASE = new Set(['Bebas Neue', 'Anton', 'JetBrains Mono']);
  */
 export function headCw(fonts: FontPair, override?: FontOverride, upper = false): number {
   if (override && override.family !== 'default') {
-    return (override.family === 'mono' ? 0.62 : 0.6) + (upper && override.family !== 'mono' ? 0.1 : 0);
+    return override.family === 'mono' ? 0.62 : upper ? 0.76 : 0.6;
   }
   const family = fonts.heading.split(',')[0].replace(/['"]/g, '').trim();
   const base = GLYPH_WIDTH[family] ?? 0.6;
-  return base + (upper && !UNCHANGED_BY_CASE.has(family) ? 0.1 : 0);
+  return upper ? GLYPH_WIDTH_UPPER[family] ?? base + 0.16 : base;
 }
 
-/** Text colour (ink or paper) that reads better on ; used on accent fills, which are not contrast-checked. */
+/** Text colour (ink or paper) that reads better on `bg`; used on accent fills, which are not contrast-checked. */
 export function readableOn(bg: string, palette: Palette): string {
   return contrastRatio(palette.ink, bg) >= contrastRatio(palette.paper, bg) ? palette.ink : palette.paper;
 }
