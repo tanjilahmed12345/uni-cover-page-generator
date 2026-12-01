@@ -65,6 +65,23 @@ describe('parseFontFaces', () => {
   });
 });
 
+describe('unparseable unicode-range', () => {
+  it('is treated as no range (covers everything), not as an empty range', () => {
+    const [face] = parseFontFaces(
+      `@font-face { font-family: 'X'; src: url(https://fonts.gstatic.com/x.woff2); unicode-range: nonsense; }`,
+    );
+    expect(face.ranges).toBeNull();
+    expect(selectFaces([face], ['X'], 'Hello')).toHaveLength(1);
+  });
+
+  it('still keeps the parseable parts of a partly valid range', () => {
+    const [face] = parseFontFaces(
+      `@font-face { font-family: 'X'; src: url(https://fonts.gstatic.com/x.woff2); unicode-range: U+0041-005A, bad; }`,
+    );
+    expect(face.ranges).toEqual([[0x41, 0x5a]]);
+  });
+});
+
 describe('selectFaces', () => {
   const faces = parseFontFaces(GOOGLE_CSS);
 
@@ -142,6 +159,40 @@ describe('buildFontEmbedCSS', () => {
     const opts = { hrefs: ['https://fonts.googleapis.com/css2?family=Lato'] };
     await expect(buildFontEmbedCSS(['Lato'], 'Hello', { ...opts, fetcher: bad })).rejects.toThrow(/404/);
     await expect(buildFontEmbedCSS(['Lato'], 'Hello', { ...opts, fetcher: fakeFetch() })).resolves.toContain('data:');
+  });
+
+  it('times out a stalled request, aborts it, and rejects so the caller falls back', async () => {
+    let signal: AbortSignal | undefined;
+    const stalled = vi.fn((_url: RequestInfo | URL, init?: RequestInit) => {
+      signal = init?.signal ?? undefined;
+      return new Promise<Response>(() => {}); // never settles
+    }) as unknown as typeof fetch;
+    await expect(
+      buildFontEmbedCSS(['Lato'], 'Hello', { hrefs: ['https://fonts.googleapis.com/css2?family=Lato'], fetcher: stalled, timeoutMs: 20 }),
+    ).rejects.toThrow(/timed out/);
+    expect(signal?.aborted).toBe(true);
+  });
+
+  it('times out a stalled font file body too', async () => {
+    const slowBody = vi.fn(async (url: RequestInfo | URL) => {
+      if (String(url).startsWith('https://fonts.googleapis.com/')) return { ok: true, status: 200, text: async () => GOOGLE_CSS } as Response;
+      return { ok: true, status: 200, blob: () => new Promise<Blob>(() => {}) } as Response;
+    }) as unknown as typeof fetch;
+    await expect(
+      buildFontEmbedCSS(['Lato'], 'Hello', { hrefs: ['https://fonts.googleapis.com/css2?family=Lato'], fetcher: slowBody, timeoutMs: 20 }),
+    ).rejects.toThrow(/timed out/);
+  });
+
+  it('refuses font files that are not on fonts.gstatic.com, without fetching them', async () => {
+    const evil = `@font-face { font-family: 'Lato'; src: url(https://evil.example/x.woff2) format('woff2'); }`;
+    const fetcher = vi.fn(async (url: RequestInfo | URL) => {
+      if (String(url).startsWith('https://fonts.googleapis.com/')) return { ok: true, status: 200, text: async () => evil } as Response;
+      return { ok: true, status: 200, blob: async () => new Blob(['x']) } as Response;
+    }) as unknown as typeof fetch;
+    await expect(
+      buildFontEmbedCSS(['Lato'], 'Hello', { hrefs: ['https://fonts.googleapis.com/css2?family=Lato'], fetcher: fetcher }),
+    ).rejects.toThrow(/unexpected origin/);
+    expect(fetcher).toHaveBeenCalledTimes(1); // only the stylesheet
   });
 
   it('returns an empty string for system fonts only', async () => {

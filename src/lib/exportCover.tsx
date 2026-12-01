@@ -60,6 +60,19 @@ async function waitForAssets(node: HTMLElement, props: CoverCanvasProps): Promis
   ]);
 }
 
+/** Upper bound for one foreignObject render (it fetches/decodes images); beyond it we use the fallback. */
+export const CAPTURE_TIMEOUT_MS = 20000;
+
+/** Rejects if `promise` has not settled within `ms`; the timer is always cleared. */
+export function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms} ms`)), ms);
+  });
+  promise.catch(() => {}); // a late rejection of the loser must not be unhandled
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
 /** Safari and every iOS browser (all WebKit). */
 function isWebKit(): boolean {
   if (typeof navigator === 'undefined') return false;
@@ -98,8 +111,8 @@ async function captureWithForeignObject(node: HTMLElement, props: CoverCanvasPro
   };
   // WebKit often paints the first foreignObject draw without its images/fonts; a throw-away first
   // pass warms its caches (known html-to-image workaround).
-  if (isWebKit()) await toCanvas(node, options);
-  const canvas = await toCanvas(node, options);
+  if (isWebKit()) await withTimeout(toCanvas(node, options), CAPTURE_TIMEOUT_MS, 'foreignObject warm-up');
+  const canvas = await withTimeout(toCanvas(node, options), CAPTURE_TIMEOUT_MS, 'foreignObject capture');
   if (isBlankCanvas(canvas)) throw new Error('foreignObject export produced a blank image');
   return canvas;
 }

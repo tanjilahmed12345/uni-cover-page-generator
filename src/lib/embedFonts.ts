@@ -43,7 +43,8 @@ export function parseFontFaces(css: string): ParsedFace[] {
     faces.push({
       css: block,
       family: (family[1] ?? family[2] ?? family[3]).trim(),
-      ranges: range ? parseUnicodeRange(range[1]) : null,
+      // A unicode-range we cannot parse at all must not exclude the face: treat it as "covers everything".
+      ranges: range ? (parseUnicodeRange(range[1]).length > 0 ? parseUnicodeRange(range[1]) : null) : null,
       urls,
     });
   }
@@ -113,10 +114,33 @@ function blobToDataUrl(blob: Blob): Promise<string> {
   });
 }
 
-async function fetchOk(url: string, fetcher: Fetcher): Promise<Response> {
-  const res = await fetcher(url);
-  if (!res.ok) throw new Error(`Font request failed (${res.status}): ${url}`);
-  return res;
+/** A stalled font/CSS request must not hang the export: abort it and let the caller fall back. */
+export const FONT_FETCH_TIMEOUT_MS = 8000;
+
+/** Only Google's font CDN may be fetched and inlined (the URLs come from fetched CSS). */
+export const FONT_FILE_ORIGIN = 'https://fonts.gstatic.com/';
+
+/** Fetches `url` and reads the body, all within `timeoutMs` (abort signal plus a hard race). */
+async function fetchRead<T>(url: string, fetcher: Fetcher, timeoutMs: number, read: (res: Response) => Promise<T>): Promise<T> {
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      reject(new Error(`Font request timed out after ${timeoutMs} ms: ${url}`));
+    }, timeoutMs);
+  });
+  const work = (async () => {
+    const res = await fetcher(url, { signal: controller.signal });
+    if (!res.ok) throw new Error(`Font request failed (${res.status}): ${url}`);
+    return read(res);
+  })();
+  work.catch(() => {}); // the loser of the race must not surface as an unhandled rejection
+  try {
+    return await Promise.race([work, timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /** Hrefs of the web font stylesheets the page links to (Google Fonts). */
@@ -135,19 +159,23 @@ export function fontStylesheetHrefs(doc: Document = document): string[] {
 export async function buildFontEmbedCSS(
   families: Iterable<string>,
   text: string,
-  options: { hrefs?: string[]; fetcher?: Fetcher } = {},
+  options: { hrefs?: string[]; fetcher?: Fetcher; timeoutMs?: number } = {},
 ): Promise<string> {
   const fetcher = options.fetcher ?? fetch;
   const hrefs = options.hrefs ?? fontStylesheetHrefs();
+  const timeoutMs = options.timeoutMs ?? FONT_FETCH_TIMEOUT_MS;
   const sheets = await Promise.all(
-    hrefs.map((href) => cached(cssCache, href, async () => (await fetchOk(href, fetcher)).text())),
+    hrefs.map((href) => cached(cssCache, href, () => fetchRead(href, fetcher, timeoutMs, (res) => res.text()))),
   );
   const faces = selectFaces(sheets.flatMap(parseFontFaces), families, text);
   const inlined = await Promise.all(
     faces.map(async (face) => {
       let css = face.css;
       for (const url of new Set(face.urls)) {
-        const dataUrl = await cached(fileCache, url, async () => blobToDataUrl(await (await fetchOk(url, fetcher)).blob()));
+        if (!url.startsWith(FONT_FILE_ORIGIN)) throw new Error(`Refusing to embed a font from an unexpected origin: ${url}`);
+        const dataUrl = await cached(fileCache, url, async () =>
+          blobToDataUrl(await fetchRead(url, fetcher, timeoutMs, (res) => res.blob())),
+        );
         css = css.split(url).join(dataUrl);
       }
       return css;

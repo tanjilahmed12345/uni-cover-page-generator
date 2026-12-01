@@ -16,7 +16,7 @@ import { getPalette } from '@/layouts/palettes';
 import { getFontPair } from '@/layouts/fonts';
 import { DEFAULT_COVER_DATA, DEFAULT_OVERRIDES, DEFAULT_VISIBILITY } from '@/constants/cover-page';
 import type { CoverCanvasProps } from '@/layouts/CoverCanvas';
-import { canvasToPdf, exportImage, isBlankCanvas, renderCoverToCanvas, safeFileName } from './exportCover';
+import { CAPTURE_TIMEOUT_MS, canvasToPdf, exportImage, isBlankCanvas, renderCoverToCanvas, safeFileName, withTimeout } from './exportCover';
 
 describe('safeFileName', () => {
   it('replaces whitespace with underscores and appends _cover', () => {
@@ -81,6 +81,36 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+describe('withTimeout', () => {
+  it('passes the value through and clears its timer', async () => {
+    vi.useFakeTimers();
+    try {
+      await expect(withTimeout(Promise.resolve(7), 1000, 'x')).resolves.toBe(7);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('rejects after the limit and ignores a late rejection of the original promise', async () => {
+    vi.useFakeTimers();
+    try {
+      let rejectLate!: (e: Error) => void;
+      const slow = new Promise<never>((_, reject) => {
+        rejectLate = reject;
+      });
+      const guarded = withTimeout(slow, 500, 'render');
+      const assertion = expect(guarded).rejects.toThrow('render timed out after 500 ms');
+      await vi.advanceTimersByTimeAsync(501);
+      await assertion;
+      rejectLate(new Error('late')); // must not become an unhandled rejection
+      await Promise.resolve();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
 describe('isBlankCanvas', () => {
   it('detects a flat image and real content', () => {
     stubContext(true);
@@ -129,6 +159,25 @@ describe('renderCoverToCanvas', () => {
     const fallback = fakeCanvas();
     html2canvasMock.mockResolvedValue(fallback);
     await expect(renderCoverToCanvas(props)).resolves.toBe(fallback);
+  });
+
+  it('falls back to html2canvas when html-to-image stalls, and still removes the host', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      toCanvasMock.mockReturnValue(new Promise(() => {})); // never settles
+      const fallback = fakeCanvas();
+      html2canvasMock.mockResolvedValue(fallback);
+      const pending = renderCoverToCanvas(props);
+      // Wait (on real setImmediate) until the render has reached the capture, then let the limit pass.
+      while (toCanvasMock.mock.calls.length === 0) await new Promise((resolve) => setImmediate(resolve));
+      await vi.advanceTimersByTimeAsync(CAPTURE_TIMEOUT_MS + 10);
+      await expect(pending).resolves.toBe(fallback);
+      expect(html2canvasMock).toHaveBeenCalledTimes(1);
+      expect(document.querySelector('[data-cover-canvas]')).toBeNull();
+      expect(vi.getTimerCount()).toBe(0); // no timer left behind
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('removes the offscreen host and rejects when both renderers fail', async () => {
