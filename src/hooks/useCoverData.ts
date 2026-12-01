@@ -40,8 +40,12 @@ export function useCoverData(initial?: PersistedState | null) {
   };
 
   const handleLogoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
+    const input = event.target;
+    const file = input.files?.[0];
     if (!file) return;
+    // Clear the input on every path (including rejected files) so picking the same file again fires `change`.
+    // The File object stays valid after the value is cleared.
+    input.value = '';
 
     if (!file.type.startsWith('image/')) {
       toast.error('Please upload a valid image file.');
@@ -64,8 +68,6 @@ export function useCoverData(initial?: PersistedState | null) {
       toast.error('Failed to read the image file.');
     };
     reader.readAsDataURL(file);
-    // Allow re-selecting the same file later.
-    event.target.value = '';
   };
 
   const makeOverrideHandler = (key: OverrideKey) => (property: string, value: string) => {

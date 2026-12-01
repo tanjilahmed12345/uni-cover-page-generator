@@ -13,14 +13,14 @@ export const DOCUMENT_TYPES = [
 export const FONT_SIZE_OPTIONS = [
   { value: 'xs', label: 'Extra small' },
   { value: 'sm', label: 'Small' },
-  { value: 'auto', label: 'Layout default' },
+  { value: 'auto', label: 'Default' },
   { value: 'lg', label: 'Large' },
   { value: 'xl', label: 'X-Large' },
   { value: 'xxl', label: 'XX-Large' },
 ] as const;
 
 export const FONT_FAMILY_OPTIONS = [
-  { value: 'default', label: 'Layout font' },
+  { value: 'default', label: 'Default' },
   { value: 'serif', label: 'Serif' },
   { value: 'sans', label: 'Sans' },
   { value: 'mono', label: 'Mono' },

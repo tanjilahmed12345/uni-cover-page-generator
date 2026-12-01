@@ -1,15 +1,16 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import LayoutBrowser from './LayoutBrowser';
 import { layouts } from '@/layouts/registry';
 import { DEFAULT_COVER_DATA, DEFAULT_OVERRIDES, DEFAULT_VISIBILITY } from '@/constants/cover-page';
 
 function Harness({ onSelectLayout, onShuffle }: { onSelectLayout: (id: string) => void; onShuffle?: () => void }) {
   const [open, setOpen] = React.useState(false);
+  const opener = React.useRef<HTMLButtonElement>(null);
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)}>
+      <button type="button" ref={opener} onClick={() => setOpen(true)}>
         Open browser
       </button>
       <LayoutBrowser
@@ -22,6 +23,7 @@ function Harness({ onSelectLayout, onShuffle }: { onSelectLayout: (id: string) =
         layoutId={layouts[0].id}
         onSelectLayout={onSelectLayout}
         onShuffle={onShuffle}
+        returnFocusRef={opener}
       />
     </>
   );
@@ -66,6 +68,13 @@ describe('LayoutBrowser dialog', () => {
     expect(within(dialog).getAllByText(/no layouts match/i).length).toBeGreaterThan(0);
     fireEvent.click(within(dialog).getByRole('button', { name: /clear search and filters/i }));
     expect(layoutButtons(dialog)).toHaveLength(layouts.length);
+  });
+
+  it('returns focus to the opening button when closed', async () => {
+    openBrowser();
+    const dialog = screen.getByRole('dialog');
+    fireEvent.keyDown(dialog, { key: 'Escape', code: 'Escape' });
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Open browser' })));
   });
 
   it('selects a layout and closes', () => {

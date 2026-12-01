@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useCoverData } from '@/hooks/useCoverData';
 import { useLayoutState } from '@/hooks/useLayoutState';
@@ -54,6 +54,11 @@ const CoverPage: React.FC = () => {
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const isWide = useMediaQuery('(min-width: 1280px)');
   const [browserOpen, setBrowserOpen] = useState(false);
+  const browserOpenerRef = useRef<HTMLElement | null>(null);
+  const openBrowser = () => {
+    browserOpenerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setBrowserOpen(true);
+  };
 
   const layoutState = useLayoutState(initial);
   const { layout, palette, fonts } = layoutState;
@@ -153,7 +158,7 @@ const CoverPage: React.FC = () => {
       onSelectPalette={layoutState.setPaletteId}
       onSelectFontPair={layoutState.setFontPairId}
       onResetToLayoutDefault={layoutState.resetToLayoutDefault}
-      onBrowse={() => setBrowserOpen(true)}
+      onBrowse={openBrowser}
       onShuffle={handleShuffle}
     />
   );
@@ -169,6 +174,7 @@ const CoverPage: React.FC = () => {
       layoutId={layoutState.layoutId}
       onSelectLayout={layoutState.selectLayout}
       onShuffle={handleShuffle}
+      returnFocusRef={browserOpenerRef}
     />
   );
 

@@ -237,7 +237,15 @@ async function main() {
       fs.rmSync(dir, { recursive: true, force: true });
       fs.mkdirSync(dir, { recursive: true });
       await send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: dir, eventsEnabled: false });
-      await ev(`(() => { const b = [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === ${JSON.stringify(buttonText)}); if (!b) throw new Error('no ${buttonText} button'); b.click(); })()`);
+      if (buttonText === 'Download PDF') {
+        // Primary button of the split download control.
+        await ev(`(() => { const b = [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Download PDF'); if (!b) throw new Error('no Download PDF button'); b.click(); })()`);
+      } else {
+        // Image formats live in the Radix dropdown next to it: open it (Radix opens on pointerdown), then pick the item.
+        await ev(`(() => { const t = document.querySelector('button[aria-label="More download formats"]'); if (!t) throw new Error('no download menu button'); t.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' })); })()`);
+        await sleep(400);
+        await ev(`(() => { const m = [...document.querySelectorAll('[role=menuitem]')].find((b) => b.textContent.includes(${JSON.stringify(buttonText)})); if (!m) throw new Error('no ${buttonText} menu item'); m.click(); })()`);
+      }
       for (let i = 0; i < 300; i += 1) {
         const done = fs.readdirSync(dir).filter((f) => f.endsWith(`.${ext}`));
         if (done.length) {

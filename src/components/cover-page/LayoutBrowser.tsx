@@ -20,6 +20,8 @@ interface LayoutBrowserProps {
   layoutId: string;
   onSelectLayout: (id: string) => void;
   onShuffle?: () => void;
+  /** The control that opened the dialog; it gets focus back when the dialog closes. */
+  returnFocusRef?: React.RefObject<HTMLElement | null>;
 }
 
 type Category = LayoutCategory | 'All';
@@ -38,6 +40,7 @@ const LayoutBrowser: React.FC<LayoutBrowserProps> = ({
   layoutId,
   onSelectLayout,
   onShuffle,
+  returnFocusRef,
 }) => {
   const [category, setCategory] = useState<Category>('All');
   const [query, setQuery] = useState('');
@@ -65,6 +68,13 @@ const LayoutBrowser: React.FC<LayoutBrowserProps> = ({
           // Focus the dialog itself (not the first button, and not the search box, which would raise a phone keyboard).
           e.preventDefault();
           contentRef.current?.focus();
+        }}
+        onCloseAutoFocus={(e) => {
+          const opener = returnFocusRef?.current;
+          if (opener && opener.isConnected) {
+            e.preventDefault();
+            opener.focus();
+          }
         }}
         className="flex h-[92dvh] w-[calc(100vw-1.5rem)] max-w-6xl flex-col gap-0 focus:outline-none overflow-hidden rounded-xl p-0 sm:rounded-2xl">
         <Tabs value={category} onValueChange={(v) => setCategory(v as Category)} className="flex min-h-0 flex-1 flex-col">
