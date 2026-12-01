@@ -16,8 +16,9 @@ The owner granted full autonomy on 2026-12-02: "add as much as possible cover pa
 
 ## Tasks
 - C01 DONE Foundation: layout engine and registry, fixed A4 canvas plus scaled preview, font loading, palette and font pairing system, gallery UI with live thumbnails, category filter and search, localStorage autosave, export at native size after fonts load, Vitest setup, and the 3 existing layouts ported.
-- C02 IN_PROGRESS Layout pack A: Classic and Formal (about 10 layouts).
+- C02 IN_REVIEW Layout pack A: Classic and Formal (about 10 layouts).
 - C03 IN_PROGRESS Layout pack B: Modern and Corporate (about 10 layouts).
 - C04 IN_PROGRESS Layout pack C: Creative and Geometric (about 10 layouts).
 - C05 IN_PROGRESS Layout pack D: Minimal, Thesis and Lab-report (about 10 layouts).
+- C07 PLANNED Export fidelity: html2canvas draws text 3-8px lower than the preview in every layout. Evaluate switching export to html-to-image (SVG foreignObject, browser-native text layout) with a fallback to html2canvas; compare native vs export for all layouts with the review export-compare script; keep A4 PDF exact.
 - C06 PLANNED App UI polish: header/hero, responsive editor, mobile preview sheet, a11y, SEO meta, README.
