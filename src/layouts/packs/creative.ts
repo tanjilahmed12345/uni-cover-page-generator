@@ -48,7 +48,7 @@ export const creativeLayouts: CoverLayout[] = [
     category: 'Creative',
     description: 'Engineering drawing sheet with a grid, drawing frame and a title block for the details.',
     tags: ['blueprint', 'engineering', 'grid', 'monospace', 'dark'],
-    defaultPaletteId: 'creative-blueprint',
+    defaultPaletteId: 'creative-blueprint-blue',
     defaultFontPairId: 'creative-mono-plex',
     supportsDark: true,
     Component: Blueprint,

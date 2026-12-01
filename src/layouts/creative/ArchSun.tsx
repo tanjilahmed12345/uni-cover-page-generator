@@ -2,7 +2,8 @@ import React from 'react';
 import type { LayoutProps } from '../types';
 import { Logo } from '../shared/Logo';
 import { textStyle } from '../shared/text';
-import { Decor, PAGE_H, PAGE_W, Parties, headCw, layoutBits } from './common';
+import { Decor, Parties } from './common';
+import { PAGE_H, PAGE_W, headCw, layoutBits } from './helpers';
 
 const PAD = 60;
 const CONTENT_W = PAGE_W - PAD * 2;

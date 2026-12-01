@@ -32,7 +32,7 @@ export const creativePalettes: Palette[] = [
     isDark: false,
   },
   {
-    id: 'creative-blueprint',
+    id: 'creative-blueprint-blue',
     name: 'Blueprint Blue & White (dark)',
     primary: '#ffffff',
     secondary: '#8db8f0',

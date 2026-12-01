@@ -2,7 +2,8 @@ import React from 'react';
 import type { LayoutProps } from '../types';
 import { Logo } from '../shared/Logo';
 import { textStyle } from '../shared/text';
-import { Decor, PAGE_H, PAGE_W, Parties, headCw, layoutBits, mix } from './common';
+import { Decor, Parties } from './common';
+import { PAGE_H, PAGE_W, headCw, layoutBits, mix } from './helpers';
 
 const PAD = 56;
 const CY = 530; // ribbon centre line (before rotation), px from the top

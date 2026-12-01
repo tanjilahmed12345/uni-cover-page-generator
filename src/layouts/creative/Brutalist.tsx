@@ -4,7 +4,7 @@ import { Logo } from '../shared/Logo';
 import { fitFontSize, textStyle } from '../shared/text';
 import { buildSubmittedBy, buildSubmittedTo } from '../shared/party';
 import { FieldList } from '../shared/fields';
-import { PAGE_W, displayWeight, headCw, layoutBits, outlinedText, readableOn } from './common';
+import { PAGE_W, displayWeight, headCw, layoutBits, outlinedText, readableOn } from './helpers';
 
 const PAD = 34;
 const BORDER = 6;
@@ -124,7 +124,6 @@ export const Brutalist: React.FC<LayoutProps> = ({ data, visibility: v, palette,
                   fontWeight: weight,
                   fontSize: codeSize,
                   lineHeight: 1.25,
-                  margin: 0,
                   textTransform: 'uppercase',
                   letterSpacing: '-0.01em',
                   whiteSpace: 'nowrap',

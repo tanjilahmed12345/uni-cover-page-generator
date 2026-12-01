@@ -2,7 +2,8 @@ import React from 'react';
 import type { LayoutProps } from '../types';
 import { Logo } from '../shared/Logo';
 import { textStyle } from '../shared/text';
-import { Decor, PAGE_H, PAGE_W, Parties, headCw, layoutBits, mix, mulberry32, r1 } from './common';
+import { Decor, Parties } from './common';
+import { PAGE_H, PAGE_W, headCw, layoutBits, mix, mulberry32, r1 } from './helpers';
 
 const SIDE = 118;
 const CONTENT_W = PAGE_W - SIDE * 2;

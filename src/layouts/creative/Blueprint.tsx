@@ -3,7 +3,8 @@ import type { LayoutProps } from '../types';
 import { Logo } from '../shared/Logo';
 import { textStyle } from '../shared/text';
 import { buildSubmittedBy, buildSubmittedTo, type FieldItem } from '../shared/party';
-import { Decor, PAGE_H, PAGE_W, headCw, labelFont, layoutBits, mix } from './common';
+import { Decor } from './common';
+import { PAGE_H, PAGE_W, headCw, labelFont, layoutBits, mix } from './helpers';
 
 const FRAME = 22;
 const PAD = 58;
