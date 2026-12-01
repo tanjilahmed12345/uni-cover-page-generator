@@ -11,6 +11,7 @@
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.app.json --noEmit",
     "check:layouts": "node scripts/check-layout-overflow.mjs",
+    "check:export": "node scripts/compare-export.mjs",
     "test": "vitest run",
     "test:watch": "vitest"
   },

@@ -39,6 +39,7 @@ const LayoutThumbnail: React.FC<LayoutThumbnailProps> = ({
       type="button"
       onClick={() => onSelect(layout.id)}
       aria-pressed={selected}
+      data-layout-id={layout.id}
       aria-label={`${layout.name}, ${layout.category} layout`}
       title={layout.description}
       className={cn(
