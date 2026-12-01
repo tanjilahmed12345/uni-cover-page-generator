@@ -1,51 +1,67 @@
 import React from 'react';
-import { Card, CardContent } from '@/components/ui/card';
+import { ChevronDown, Download, FileImage, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Download, FileImage, Loader2 } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { cn } from '@/lib/utils';
 
 interface DownloadOptionsProps {
   onDownloadPDF: () => void;
   onDownloadImage: (format: 'png' | 'jpg' | 'webp') => void;
   isExporting?: boolean;
+  className?: string;
 }
 
-const IMAGE_FORMATS = ['png', 'jpg', 'webp'] as const;
+const IMAGE_FORMATS = [
+  { format: 'png', hint: 'Lossless, best for screens' },
+  { format: 'jpg', hint: 'Smaller files' },
+  { format: 'webp', hint: 'Small and sharp' },
+] as const;
 
-const DownloadOptions: React.FC<DownloadOptionsProps> = ({
-  onDownloadPDF,
-  onDownloadImage,
-  isExporting = false,
-}) => {
-  return (
-    <Card className="shadow-professional">
-      <CardContent className="p-6">
-        <h2 className="text-heading font-semibold text-primary mb-4">Download Options</h2>
-
-        <div className="grid grid-cols-2 gap-3">
-          <Button
-            onClick={onDownloadPDF}
-            disabled={isExporting}
-            className="bg-gradient-primary hover:opacity-90 transition-opacity"
-          >
-            {isExporting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Download className="w-4 h-4 mr-2" />}
-            {isExporting ? 'Exporting...' : 'Download PDF'}
-          </Button>
-
-          {IMAGE_FORMATS.map((format) => (
-            <Button
-              key={format}
-              variant="outline"
-              onClick={() => onDownloadImage(format)}
-              disabled={isExporting}
-            >
-              <FileImage className="w-4 h-4 mr-2" />
-              Download {format.toUpperCase()}
-            </Button>
-          ))}
-        </div>
-      </CardContent>
-    </Card>
-  );
-};
+/** Primary "Download PDF" button with a menu for the image formats. */
+const DownloadOptions: React.FC<DownloadOptionsProps> = ({ onDownloadPDF, onDownloadImage, isExporting = false, className }) => (
+  <div className={cn('inline-flex rounded-md shadow-soft', className)}>
+    <Button
+      type="button"
+      onClick={onDownloadPDF}
+      disabled={isExporting}
+      className="flex-1 rounded-r-none px-4 font-semibold"
+    >
+      {isExporting ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Download aria-hidden="true" />}
+      {isExporting ? 'Exporting...' : 'Download PDF'}
+    </Button>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          type="button"
+          disabled={isExporting}
+          aria-label="More download formats"
+          className="w-9 rounded-l-none border-l border-primary-foreground/25 px-0"
+        >
+          <ChevronDown aria-hidden="true" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuLabel className="text-xs text-muted-foreground">Download as image</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        {IMAGE_FORMATS.map(({ format, hint }) => (
+          <DropdownMenuItem key={format} onSelect={() => onDownloadImage(format)} className="cursor-pointer gap-2.5">
+            <FileImage className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+            <span className="flex flex-col">
+              <span className="font-semibold">Download {format.toUpperCase()}</span>
+              <span className="text-xs text-muted-foreground">{hint}</span>
+            </span>
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  </div>
+);
 
 export default DownloadOptions;

@@ -26,12 +26,12 @@ const ThemePicker: React.FC<ThemePickerProps> = ({
   onSelectFontPair,
   onResetToLayoutDefault,
 }) => (
-  <div className="space-y-4 border-t pt-4">
+  <section aria-label="Colours and fonts" className="space-y-4 rounded-xl border bg-card p-3 shadow-soft">
     <div className="flex items-center justify-between gap-2">
-      <h3 className="text-sm font-semibold text-foreground">Colours and fonts</h3>
-      <Button type="button" variant="outline" size="sm" onClick={onResetToLayoutDefault} disabled={isLayoutDefault}>
-        <RotateCcw className="mr-2 h-3.5 w-3.5" aria-hidden="true" />
-        Reset to layout default
+      <h3 className="whitespace-nowrap text-sm font-bold text-foreground">Colours and fonts</h3>
+      <Button type="button" variant="outline" size="sm" className="h-8 px-2.5 text-xs" onClick={onResetToLayoutDefault} disabled={isLayoutDefault} aria-label="Reset to layout default" title="Reset palette and fonts to this layout's default">
+        <RotateCcw className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+        Reset to default
       </Button>
     </div>
 
@@ -108,7 +108,7 @@ const ThemePicker: React.FC<ThemePickerProps> = ({
         })}
       </div>
     </div>
-  </div>
+  </section>
 );
 
 export default ThemePicker;
