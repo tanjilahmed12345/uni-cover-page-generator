@@ -1,25 +1,23 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { toast } from 'sonner';
 import type { CoverPageData, VisibilityState } from '@/types/cover-page';
-import { DEFAULT_COVER_DATA, DEFAULT_VISIBILITY, DEFAULT_FONT_STATE } from '@/constants/cover-page';
+import type { FontOverride } from '@/layouts/types';
+import { DEFAULT_COVER_DATA, DEFAULT_VISIBILITY, DEFAULT_OVERRIDES } from '@/constants/cover-page';
+import type { PersistedState } from '@/lib/persistence';
 
 const MAX_LOGO_SIZE = 5 * 1024 * 1024; // 5MB
 
-export function useCoverData() {
+export type OverrideKey = 'universityName' | 'projectTitle';
+
+export function useCoverData(initial?: PersistedState | null) {
   const logoInputRef = useRef<HTMLInputElement>(null);
 
-  const [coverData, setCoverData] = useState<CoverPageData>(DEFAULT_COVER_DATA);
-  const [visibility, setVisibility] = useState<VisibilityState>(DEFAULT_VISIBILITY);
-
-  const [universityNameFontSize, setUniversityNameFontSize] = useState(DEFAULT_FONT_STATE.universityNameFontSize);
-  const [universityNameFontFamily, setUniversityNameFontFamily] = useState(DEFAULT_FONT_STATE.universityNameFontFamily);
-  const [universityNameFontStyle, setUniversityNameFontStyle] = useState(DEFAULT_FONT_STATE.universityNameFontStyle);
-
-  const [projectTitleFontSize, setProjectTitleFontSize] = useState(DEFAULT_FONT_STATE.projectTitleFontSize);
-  const [projectTitleFontFamily, setProjectTitleFontFamily] = useState(DEFAULT_FONT_STATE.projectTitleFontFamily);
-  const [projectTitleFontStyle, setProjectTitleFontStyle] = useState(DEFAULT_FONT_STATE.projectTitleFontStyle);
-
-  const [showSubmissionDateBorder, setShowSubmissionDateBorder] = useState(false);
+  const [coverData, setCoverData] = useState<CoverPageData>(initial?.coverData ?? DEFAULT_COVER_DATA);
+  const [visibility, setVisibility] = useState<VisibilityState>(initial?.visibility ?? DEFAULT_VISIBILITY);
+  const [overrides, setOverrides] = useState<Record<OverrideKey, FontOverride>>(
+    initial?.overrides ?? { ...DEFAULT_OVERRIDES },
+  );
+  const [showSubmissionDateBorder, setShowSubmissionDateBorder] = useState(initial?.dateBorder ?? false);
 
   const updateCoverData = (path: string, value: string | number | boolean) => {
     setCoverData(prev => {
@@ -66,19 +64,25 @@ export function useCoverData() {
       toast.error('Failed to read the image file.');
     };
     reader.readAsDataURL(file);
+    // Allow re-selecting the same file later.
+    event.target.value = '';
   };
 
-  const handleUniversityNameFontChange = (property: string, value: string) => {
-    if (property === 'fontSize') setUniversityNameFontSize(value);
-    if (property === 'fontFamily') setUniversityNameFontFamily(value);
-    if (property === 'fontStyle') setUniversityNameFontStyle(value);
+  const makeOverrideHandler = (key: OverrideKey) => (property: string, value: string) => {
+    if (property === 'size' || property === 'family' || property === 'style') {
+      setOverrides(prev => ({ ...prev, [key]: { ...prev[key], [property]: value } }));
+    }
   };
 
-  const handleProjectTitleFontChange = (property: string, value: string) => {
-    if (property === 'fontSize') setProjectTitleFontSize(value);
-    if (property === 'fontFamily') setProjectTitleFontFamily(value);
-    if (property === 'fontStyle') setProjectTitleFontStyle(value);
-  };
+  const handleUniversityNameFontChange = makeOverrideHandler('universityName');
+  const handleProjectTitleFontChange = makeOverrideHandler('projectTitle');
+
+  const resetCoverData = useCallback(() => {
+    setCoverData({ ...DEFAULT_COVER_DATA, submissionDate: new Date().toLocaleDateString('en-GB') });
+    setVisibility(DEFAULT_VISIBILITY);
+    setOverrides({ ...DEFAULT_OVERRIDES });
+    setShowSubmissionDateBorder(false);
+  }, []);
 
   return {
     coverData,
@@ -88,15 +92,11 @@ export function useCoverData() {
     updateVisibility,
     handleLogoUpload,
     logoInputRef,
-    universityNameFontSize,
-    universityNameFontFamily,
-    universityNameFontStyle,
+    overrides,
     handleUniversityNameFontChange,
-    projectTitleFontSize,
-    projectTitleFontFamily,
-    projectTitleFontStyle,
     handleProjectTitleFontChange,
     showSubmissionDateBorder,
     setShowSubmissionDateBorder,
+    resetCoverData,
   };
 }

@@ -1,53 +1,39 @@
 import { useRef, useState } from 'react';
-import html2canvas from 'html2canvas';
-import jsPDF from 'jspdf';
 import { toast } from 'sonner';
-import { CANVAS_OPTIONS } from '@/constants/cover-page';
+import type { CoverCanvasProps } from '@/layouts/CoverCanvas';
+import { exportImage, exportPdf, safeFileName, type ImageFormat } from '@/lib/exportCover';
 
-export function useCoverExport(projectTitle: string) {
-  const previewRef = useRef<HTMLDivElement>(null);
+/**
+ * Export always renders a fresh native-size (794x1123) offscreen copy of the current cover, so the
+ * output is identical on every screen size and unaffected by the preview's CSS scaling.
+ */
+export function useCoverExport(canvasProps: CoverCanvasProps) {
   const [isExporting, setIsExporting] = useState(false);
+  const propsRef = useRef(canvasProps);
+  propsRef.current = canvasProps;
 
-  const downloadAsPDF = async () => {
-    if (!previewRef.current) return;
-
+  const run = async (task: (props: CoverCanvasProps, base: string) => Promise<void>, ok: string, fail: string) => {
+    if (isExporting) return;
     setIsExporting(true);
     try {
-      const canvas = await html2canvas(previewRef.current, CANVAS_OPTIONS);
-
-      const imgData = canvas.toDataURL('image/png');
-      const pdf = new jsPDF('p', 'mm', 'a4');
-      const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-
-      pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-      pdf.save(`${projectTitle.replace(/\s+/g, '_')}_cover.pdf`);
-      toast.success('PDF downloaded successfully!');
-    } catch {
-      toast.error('Failed to generate PDF. Please try again.');
+      await task(propsRef.current, safeFileName(propsRef.current.data.projectTitle));
+      toast.success(ok);
+    } catch (error) {
+      console.error('Cover export failed', error);
+      toast.error(fail);
     } finally {
       setIsExporting(false);
     }
   };
 
-  const downloadAsImage = async (format: 'png' | 'jpg' | 'webp') => {
-    if (!previewRef.current) return;
+  const downloadAsPDF = () => run(exportPdf, 'PDF downloaded successfully!', 'Failed to generate PDF. Please try again.');
 
-    setIsExporting(true);
-    try {
-      const canvas = await html2canvas(previewRef.current, CANVAS_OPTIONS);
+  const downloadAsImage = (format: ImageFormat) =>
+    run(
+      (props, base) => exportImage(props, base, format),
+      `${format.toUpperCase()} image downloaded successfully!`,
+      'Failed to generate image. Please try again.',
+    );
 
-      const link = document.createElement('a');
-      link.download = `${projectTitle.replace(/\s+/g, '_')}_cover.${format}`;
-      link.href = canvas.toDataURL(`image/${format}`, 0.9);
-      link.click();
-      toast.success(`${format.toUpperCase()} image downloaded successfully!`);
-    } catch {
-      toast.error('Failed to generate image. Please try again.');
-    } finally {
-      setIsExporting(false);
-    }
-  };
-
-  return { previewRef, downloadAsPDF, downloadAsImage, isExporting };
+  return { downloadAsPDF, downloadAsImage, isExporting };
 }

@@ -3,7 +3,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import type { CoverPageData, VisibilityState } from '@/types/cover-page';
-import { PROJECT_TITLE_FONT_SIZES } from '@/constants/cover-page';
+import type { FontOverride } from '@/layouts/types';
 import FormFieldWithVisibility from './FormFieldWithVisibility';
 import FontCustomizer from './FontCustomizer';
 
@@ -12,9 +12,7 @@ interface CourseDetailsProps {
   visibility: VisibilityState;
   onUpdateCoverData: (path: string, value: string | number | boolean) => void;
   onUpdateVisibility: (key: keyof VisibilityState, value: boolean) => void;
-  projectTitleFontSize: string;
-  projectTitleFontFamily: string;
-  projectTitleFontStyle: string;
+  projectTitleOverride: FontOverride;
   onProjectTitleFontChange: (property: string, value: string) => void;
   showSubmissionDateBorder: boolean;
   onSubmissionDateBorderChange: (value: boolean) => void;
@@ -31,9 +29,7 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({
   visibility,
   onUpdateCoverData,
   onUpdateVisibility,
-  projectTitleFontSize,
-  projectTitleFontFamily,
-  projectTitleFontStyle,
+  projectTitleOverride,
   onProjectTitleFontChange,
   showSubmissionDateBorder,
   onSubmissionDateBorderChange,
@@ -58,10 +54,8 @@ const CourseDetails: React.FC<CourseDetailsProps> = ({
           ))}
 
           <FontCustomizer
-            fontSizeOptions={PROJECT_TITLE_FONT_SIZES}
-            currentFontSize={projectTitleFontSize}
-            currentFontFamily={projectTitleFontFamily}
-            currentFontStyle={projectTitleFontStyle}
+            label="Project title"
+            value={projectTitleOverride}
             onFontChange={onProjectTitleFontChange}
           />
 

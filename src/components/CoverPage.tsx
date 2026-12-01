@@ -1,44 +1,89 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
+import { toast } from 'sonner';
 import { useCoverData } from '@/hooks/useCoverData';
-import { useTemplateManager } from '@/hooks/useTemplateManager';
+import { useLayoutState } from '@/hooks/useLayoutState';
 import { useCoverExport } from '@/hooks/useCoverExport';
+import { useAutosave } from '@/hooks/useAutosave';
+import { clearPersisted, loadPersisted, type PersistedState, type SaveWarning } from '@/lib/persistence';
+import type { CoverCanvasProps } from '@/layouts/CoverCanvas';
 
-import TemplateSelector from './cover-page/TemplateSelector';
+import LayoutGallery from './cover-page/LayoutGallery';
 import BasicInformation from './cover-page/BasicInformation';
 import CourseDetails from './cover-page/CourseDetails';
 import StudentInstructorSection from './cover-page/StudentInstructorSection';
 import DownloadOptions from './cover-page/DownloadOptions';
 import CoverPreview from './cover-page/CoverPreview';
+import ResetAllButton from './cover-page/ResetAllButton';
+
+const WARNING_MESSAGES: Record<SaveWarning, string> = {
+  'logo-too-large': 'Your logo is too large to save in this browser, so it will not be restored after a reload.',
+  'storage-unavailable': 'Autosave is unavailable in this browser. Your changes will be lost when you close the page.',
+  'quota-exceeded': 'Browser storage is full, so your latest changes could not be saved.',
+};
 
 const CoverPage: React.FC = () => {
+  // Restored once on first render, then handed to the state hooks as their initial values.
+  const [initial] = useState<PersistedState | null>(() => loadPersisted());
+
   const {
     coverData,
-    setCoverData,
     visibility,
     updateCoverData,
     updateVisibility,
     handleLogoUpload,
     logoInputRef,
-    universityNameFontSize,
-    universityNameFontFamily,
-    universityNameFontStyle,
+    overrides,
     handleUniversityNameFontChange,
-    projectTitleFontSize,
-    projectTitleFontFamily,
-    projectTitleFontStyle,
     handleProjectTitleFontChange,
     showSubmissionDateBorder,
     setShowSubmissionDateBorder,
-  } = useCoverData();
+    resetCoverData,
+  } = useCoverData(initial);
 
-  const { selectedTemplate, currentTemplate, handleTemplateChange } =
-    useTemplateManager(setCoverData);
+  const layoutState = useLayoutState(initial);
+  const { layout, palette, fonts } = layoutState;
 
-  const { previewRef, downloadAsPDF, downloadAsImage, isExporting } =
-    useCoverExport(coverData.projectTitle);
+  const canvasProps = useMemo<CoverCanvasProps>(
+    () => ({
+      layout,
+      data: coverData,
+      visibility,
+      palette,
+      fonts,
+      overrides,
+      options: { dateBorder: showSubmissionDateBorder },
+    }),
+    [layout, coverData, visibility, palette, fonts, overrides, showSubmissionDateBorder],
+  );
+
+  const persistable = useMemo<PersistedState>(
+    () => ({
+      coverData,
+      visibility,
+      layoutId: layoutState.layoutId,
+      paletteId: layoutState.paletteId,
+      fontPairId: layoutState.fontPairId,
+      overrides,
+      dateBorder: showSubmissionDateBorder,
+    }),
+    [coverData, visibility, layoutState.layoutId, layoutState.paletteId, layoutState.fontPairId, overrides, showSubmissionDateBorder],
+  );
+
+  useAutosave(persistable, (warning) => {
+    if (warning) toast.warning(WARNING_MESSAGES[warning], { id: `autosave-${warning}` });
+  });
+
+  const { downloadAsPDF, downloadAsImage, isExporting } = useCoverExport(canvasProps);
+
+  const handleResetAll = () => {
+    clearPersisted();
+    resetCoverData();
+    layoutState.resetAll();
+    toast.success('Everything was reset.');
+  };
 
   return (
-    <div className="min-h-screen bg-gradient-subtle p-6">
+    <div className="min-h-screen bg-gradient-subtle p-4 sm:p-6">
       <div className="max-w-7xl mx-auto">
         <div className="mb-8 text-center">
           <h1 className="text-display font-bold bg-gradient-primary bg-clip-text text-transparent mb-2">
@@ -49,12 +94,25 @@ const CoverPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="grid lg:grid-cols-2 gap-8 h-screen">
-          <div className="overflow-y-auto max-h-full pr-2 space-y-6">
-            <TemplateSelector
-              selectedTemplate={selectedTemplate}
-              currentTemplate={currentTemplate}
-              onTemplateChange={handleTemplateChange}
+        <div className="grid lg:grid-cols-2 gap-8 lg:h-screen">
+          <div className="lg:overflow-y-auto lg:max-h-full lg:pr-2 space-y-6">
+            <div className="flex justify-end">
+              <ResetAllButton onConfirm={handleResetAll} />
+            </div>
+
+            <LayoutGallery
+              data={coverData}
+              visibility={visibility}
+              overrides={overrides}
+              dateBorder={showSubmissionDateBorder}
+              layoutId={layoutState.layoutId}
+              palette={palette}
+              fonts={fonts}
+              isLayoutDefault={layoutState.isLayoutDefault}
+              onSelectLayout={layoutState.selectLayout}
+              onSelectPalette={layoutState.setPaletteId}
+              onSelectFontPair={layoutState.setFontPairId}
+              onResetToLayoutDefault={layoutState.resetToLayoutDefault}
             />
 
             <DownloadOptions
@@ -70,9 +128,7 @@ const CoverPage: React.FC = () => {
               onUpdateCoverData={updateCoverData}
               onUpdateVisibility={updateVisibility}
               onLogoUpload={handleLogoUpload}
-              universityNameFontSize={universityNameFontSize}
-              universityNameFontFamily={universityNameFontFamily}
-              universityNameFontStyle={universityNameFontStyle}
+              universityNameOverride={overrides.universityName}
               onUniversityNameFontChange={handleUniversityNameFontChange}
             />
 
@@ -81,9 +137,7 @@ const CoverPage: React.FC = () => {
               visibility={visibility}
               onUpdateCoverData={updateCoverData}
               onUpdateVisibility={updateVisibility}
-              projectTitleFontSize={projectTitleFontSize}
-              projectTitleFontFamily={projectTitleFontFamily}
-              projectTitleFontStyle={projectTitleFontStyle}
+              projectTitleOverride={overrides.projectTitle}
               onProjectTitleFontChange={handleProjectTitleFontChange}
               showSubmissionDateBorder={showSubmissionDateBorder}
               onSubmissionDateBorderChange={setShowSubmissionDateBorder}
@@ -95,23 +149,10 @@ const CoverPage: React.FC = () => {
               onUpdateCoverData={updateCoverData}
               onUpdateVisibility={updateVisibility}
             />
-
           </div>
 
-          <div className="overflow-y-auto max-h-full">
-            <CoverPreview
-              previewRef={previewRef}
-              coverData={coverData}
-              visibility={visibility}
-              template={currentTemplate}
-              universityNameFontSize={universityNameFontSize}
-              universityNameFontFamily={universityNameFontFamily}
-              universityNameFontStyle={universityNameFontStyle}
-              projectTitleFontSize={projectTitleFontSize}
-              projectTitleFontFamily={projectTitleFontFamily}
-              projectTitleFontStyle={projectTitleFontStyle}
-              showSubmissionDateBorder={showSubmissionDateBorder}
-            />
+          <div className="lg:overflow-y-auto lg:max-h-full">
+            <CoverPreview canvasProps={canvasProps} />
           </div>
         </div>
       </div>

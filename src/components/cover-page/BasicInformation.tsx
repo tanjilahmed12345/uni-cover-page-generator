@@ -7,7 +7,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
 import { Camera } from 'lucide-react';
 import type { CoverPageData, VisibilityState } from '@/types/cover-page';
-import { DOCUMENT_TYPES, UNIVERSITY_NAME_FONT_SIZES } from '@/constants/cover-page';
+import type { FontOverride } from '@/layouts/types';
+import { DOCUMENT_TYPES } from '@/constants/cover-page';
 import FormFieldWithVisibility from './FormFieldWithVisibility';
 import FontCustomizer from './FontCustomizer';
 
@@ -18,9 +19,7 @@ interface BasicInformationProps {
   onUpdateCoverData: (path: string, value: string | number | boolean) => void;
   onUpdateVisibility: (key: keyof VisibilityState, value: boolean) => void;
   onLogoUpload: (event: React.ChangeEvent<HTMLInputElement>) => void;
-  universityNameFontSize: string;
-  universityNameFontFamily: string;
-  universityNameFontStyle: string;
+  universityNameOverride: FontOverride;
   onUniversityNameFontChange: (property: string, value: string) => void;
 }
 
@@ -31,9 +30,7 @@ const BasicInformation: React.FC<BasicInformationProps> = ({
   onUpdateCoverData,
   onUpdateVisibility,
   onLogoUpload,
-  universityNameFontSize,
-  universityNameFontFamily,
-  universityNameFontStyle,
+  universityNameOverride,
   onUniversityNameFontChange,
 }) => {
   return (
@@ -53,10 +50,8 @@ const BasicInformation: React.FC<BasicInformationProps> = ({
           />
 
           <FontCustomizer
-            fontSizeOptions={UNIVERSITY_NAME_FONT_SIZES}
-            currentFontSize={universityNameFontSize}
-            currentFontFamily={universityNameFontFamily}
-            currentFontStyle={universityNameFontStyle}
+            label="University name"
+            value={universityNameOverride}
             onFontChange={onUniversityNameFontChange}
           />
 
