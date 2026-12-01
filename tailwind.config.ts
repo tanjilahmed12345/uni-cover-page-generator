@@ -1,4 +1,6 @@
 import type { Config } from "tailwindcss";
+import animate from "tailwindcss-animate";
+import { fontFamily } from "tailwindcss/defaultTheme";
 
 export default {
 	darkMode: ["class"],
@@ -18,7 +20,17 @@ export default {
 			}
 		},
 		extend: {
+			// Inter is loaded at 400/600/700 only, so "medium" maps to semibold instead of falling back to regular.
+			fontWeight: { medium: '600' },
+			fontFamily: {
+				sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', ...fontFamily.sans],
+			},
 			colors: {
+				gold: {
+					DEFAULT: 'hsl(var(--gold))',
+					foreground: 'hsl(var(--gold-foreground))'
+				},
+				stage: 'hsl(var(--stage))',
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
 				ring: 'hsl(var(--ring))',
@@ -73,7 +85,8 @@ export default {
 			},
 			boxShadow: {
 				'professional': 'var(--shadow-professional)',
-				'soft': 'var(--shadow-soft)'
+				'soft': 'var(--shadow-soft)',
+				'page': 'var(--shadow-page)'
 			},
 			fontSize: {
 				'display': 'var(--text-display)',
@@ -111,5 +124,5 @@ export default {
 			}
 		}
 	},
-	plugins: [require("tailwindcss-animate")],
+	plugins: [animate],
 } satisfies Config;
