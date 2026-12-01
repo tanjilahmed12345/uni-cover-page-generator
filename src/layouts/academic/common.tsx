@@ -99,3 +99,17 @@ export function caps(palette: Palette, size = 12, spacing = '0.16em'): React.CSS
     color: palette.muted,
   };
 }
+
+/**
+ * Extra leading plus bottom padding for large headings set with `textStyle` in tall-bodied fonts
+ * (Literata, IBM Plex Serif, Noto Serif Bengali): their glyph box is taller than the 1.25 line box,
+ * which would otherwise count as overflow on the last line.
+ */
+export const headingRoom: React.CSSProperties = { lineHeight: 1.35, paddingBottom: '0.12em' };
+
+/** Column widths (percent) for a one-row member table: wide name, wider ID, equal rest. */
+export function columnShares(items: FieldItem[]): number[] {
+  const weights = items.map((i) => (i.isName ? 2 : i.key === 'submittedById' ? 1.7 : 1));
+  const total = weights.reduce((a, b) => a + b, 0) || 1;
+  return weights.map((w) => (w / total) * 100);
+}

@@ -3,7 +3,7 @@ import type { LayoutProps } from '../types';
 import { Logo } from '../shared/Logo';
 import { buildSubmittedBy, buildSubmittedTo } from '../shared/party';
 import { textStyle } from '../shared/text';
-import { caps, cellStyle, headCellStyle, labelOf, logoShows, PAGE_WIDTH } from './common';
+import { caps, cellStyle, columnShares, headCellStyle, headingRoom, labelOf, logoShows, PAGE_WIDTH } from './common';
 
 const PAD_X = 56;
 const CONTENT_WIDTH = PAGE_WIDTH - PAD_X * 2;
@@ -23,8 +23,7 @@ export const GroupProject: React.FC<LayoutProps> = ({ data, visibility: v, palet
   const hasHeader = showLogo || v.universityName || v.documentType;
   const titleWidth = hasSide ? CONTENT_WIDTH - SIDE_WIDTH - GAP : CONTENT_WIDTH;
 
-  const nameShare = by.some((i) => i.isName) ? 2 : 0;
-  const unit = 100 / (nameShare + by.filter((i) => !i.isName).length || 1);
+  const shares = columnShares(by);
   // Narrow "#" column in front of the member columns (percent widths keep the table fixed-layout friendly).
   const indexShare = 6;
 
@@ -69,6 +68,7 @@ export const GroupProject: React.FC<LayoutProps> = ({ data, visibility: v, palet
                     maxLines: 3,
                     charWidth: 0.58,
                   }),
+                  ...headingRoom,
                 }}
               >
                 {data.universityName}
@@ -106,6 +106,7 @@ export const GroupProject: React.FC<LayoutProps> = ({ data, visibility: v, palet
                     maxHeight: 400,
                     charWidth: 0.58,
                   }),
+                  ...headingRoom,
                 }}
               >
                 {data.projectTitle}
@@ -170,8 +171,8 @@ export const GroupProject: React.FC<LayoutProps> = ({ data, visibility: v, palet
           <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
             <colgroup>
               <col style={{ width: `${indexShare}%` }} />
-              {by.map((item) => (
-                <col key={item.key} style={{ width: `${(item.isName ? 2 : 1) * unit * ((100 - indexShare) / 100)}%` }} />
+              {by.map((item, i) => (
+                <col key={item.key} style={{ width: `${shares[i] * ((100 - indexShare) / 100)}%` }} />
               ))}
             </colgroup>
             <thead>

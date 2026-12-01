@@ -3,7 +3,7 @@ import type { LayoutProps } from '../types';
 import { Logo } from '../shared/Logo';
 import { buildSubmittedBy, buildSubmittedTo } from '../shared/party';
 import { textStyle } from '../shared/text';
-import { caps, cellStyle, headCellStyle, labelOf, logoShows, PAGE_WIDTH } from './common';
+import { caps, cellStyle, columnShares, headCellStyle, labelOf, logoShows, PAGE_WIDTH } from './common';
 
 const PAD_X = 56;
 const CONTENT_WIDTH = PAGE_WIDTH - PAD_X * 2;
@@ -20,9 +20,8 @@ export const LabReport: React.FC<LayoutProps> = ({ data, visibility: v, palette,
   const hasHeader = showLogo || v.universityName;
   const hasInfo = v.documentType || v.courseCode || v.courseTitle || v.projectTitle || v.submissionDate;
 
-  // One column per visible submitted-by field; the name column is twice as wide.
-  const nameShare = by.some((i) => i.isName) ? 2 : 0;
-  const unit = 100 / (nameShare + by.filter((i) => !i.isName).length || 1);
+  // One column per visible submitted-by field.
+  const shares = columnShares(by);
 
   const labelCell = (text: string, extra?: React.CSSProperties) => (
     <th scope="row" style={headCellStyle(palette, { width: LABEL_WIDTH, ...extra })}>
@@ -40,8 +39,8 @@ export const LabReport: React.FC<LayoutProps> = ({ data, visibility: v, palette,
         padding: `52px ${PAD_X}px 56px`,
         display: 'flex',
         flexDirection: 'column',
-        justifyContent: 'space-between',
-        gap: 28,
+        justifyContent: 'flex-start',
+        gap: 40,
         textAlign: 'left',
       }}
     >
@@ -135,8 +134,8 @@ export const LabReport: React.FC<LayoutProps> = ({ data, visibility: v, palette,
               <h3 style={{ ...caps(palette, 12.5, '0.18em'), margin: '0 0 8px', color: palette.primary }}>Submitted by</h3>
               <table style={tableStyle}>
                 <colgroup>
-                  {by.map((item) => (
-                    <col key={item.key} style={{ width: `${(item.isName ? 2 : 1) * unit}%` }} />
+                  {by.map((item, i) => (
+                    <col key={item.key} style={{ width: `${shares[i]}%` }} />
                   ))}
                 </colgroup>
                 <thead>

@@ -3,7 +3,7 @@ import type { LayoutProps } from '../types';
 import { Logo } from '../shared/Logo';
 import { buildSubmittedBy, buildSubmittedTo } from '../shared/party';
 import { textStyle } from '../shared/text';
-import { caps, formatMonthYear, logoShows, PAGE_WIDTH } from './common';
+import { caps, formatMonthYear, headingRoom, logoShows, PAGE_WIDTH } from './common';
 
 const PAD_X = 84;
 const CONTENT_WIDTH = PAGE_WIDTH - PAD_X * 2;
@@ -67,6 +67,7 @@ export const ThesisTitlePage: React.FC<LayoutProps> = ({ data, visibility: v, pa
                   maxHeight: 250,
                   charWidth: 0.58,
                 }),
+                ...headingRoom,
               }}
             >
               {data.projectTitle}
@@ -124,6 +125,7 @@ export const ThesisTitlePage: React.FC<LayoutProps> = ({ data, visibility: v, pa
                   maxLines: 3,
                   charWidth: 0.78,
                 }),
+                ...headingRoom,
               }}
             >
               {data.universityName}

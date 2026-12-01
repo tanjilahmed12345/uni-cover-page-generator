@@ -37,7 +37,7 @@ export const AssignmentSheet: React.FC<LayoutProps> = ({ data, visibility: v, pa
       key={item.key}
       style={{
         display: 'grid',
-        gridTemplateColumns: '92px minmax(0, 1fr)',
+        gridTemplateColumns: '112px minmax(0, 1fr)',
         columnGap: 10,
         alignItems: 'end',
         minHeight: 50,
