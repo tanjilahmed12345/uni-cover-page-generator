@@ -232,7 +232,7 @@ const CoverPage: React.FC = () => {
         )}
       </main>
 
-      <AppFooter className="flex shrink-0 items-center justify-between gap-4 border-t bg-card/70 px-5 py-2 [&>p]:m-0 [&>p]:truncate" />
+      <AppFooter className="flex shrink-0 items-center justify-between gap-4 border-t bg-card/70 px-5 py-2 [&>p]:m-0 [&>p]:truncate [&>p:last-child]:hidden xl:[&>p:last-child]:block" />
       {browser}
     </div>
   );
