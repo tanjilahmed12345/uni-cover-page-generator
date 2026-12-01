@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { fontPairs, getFontPair, DEFAULT_FONT_PAIR_ID, primaryFamily } from './fonts';
+import { fontPairs, getFontPair, DEFAULT_FONT_PAIR_ID, primaryFamily, googleFamilies, googleFontsHrefs } from './fonts';
+import { GOOGLE_FONTS_PLACEHOLDER, googleFontsTags } from './googleFonts';
 
 const indexHtml = readFileSync(resolve(__dirname, '../../index.html'), 'utf8');
-const fontLinks = indexHtml.match(/fonts\.googleapis\.com\/css2\?[^"]+/g) ?? [];
 
 describe('font pairs', () => {
   it('has unique ids and a valid default', () => {
@@ -13,23 +13,37 @@ describe('font pairs', () => {
     expect(getFontPair(DEFAULT_FONT_PAIR_ID)).toBeDefined();
   });
 
-  it('loads fonts with exactly one Google Fonts stylesheet using display=swap', () => {
-    expect(fontLinks).toHaveLength(1);
-    expect(fontLinks[0]).toContain('display=swap');
+  it('index.html has the generated-links placeholder exactly once and no hand-written font links', () => {
+    expect(indexHtml.split(GOOGLE_FONTS_PLACEHOLDER)).toHaveLength(2);
+    expect(indexHtml).not.toContain('fonts.googleapis.com/css2');
   });
 
-  it('every family used by a pairing is requested in index.html', () => {
-    const url = decodeURIComponent(fontLinks[0]).replace(/\+/g, ' ');
+  it('generates one stylesheet (two at most) with display=swap and a reasonable length, plus preconnect', () => {
+    expect(googleFontsHrefs.length).toBeGreaterThanOrEqual(1);
+    expect(googleFontsHrefs.length).toBeLessThanOrEqual(2);
+    for (const href of googleFontsHrefs) {
+      expect(href).toContain('display=swap');
+      expect(href.length).toBeLessThanOrEqual(2000);
+    }
+    const tags = googleFontsTags(googleFontsHrefs);
+    expect(tags.match(/rel="stylesheet"/g)).toHaveLength(googleFontsHrefs.length);
+    expect(tags).toContain('rel="preconnect" href="https://fonts.googleapis.com"');
+    expect(tags).toContain('rel="preconnect" href="https://fonts.gstatic.com"');
+  });
+
+  it('every family used by a pairing is requested', () => {
+    const requested = googleFamilies.map((f) => f.split(':')[0]);
     for (const pair of fontPairs) {
       for (const css of [pair.heading, pair.body, pair.accent].filter(Boolean) as string[]) {
         const family = primaryFamily(css);
-        expect(url, `${pair.id}: ${family}`).toContain(`family=${family}`);
+        expect(requested, `${pair.id}: ${family}`).toContain(family);
       }
     }
   });
 
-  it('keeps the font request URL reasonable', () => {
-    expect(fontLinks[0].length).toBeLessThan(2000);
+  it('requests each family once', () => {
+    const names = googleFamilies.map((f) => f.split(':')[0]);
+    expect(new Set(names).size).toBe(names.length);
   });
 
   it('parses the primary family name', () => {
