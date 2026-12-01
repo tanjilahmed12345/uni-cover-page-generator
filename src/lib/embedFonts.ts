@@ -117,28 +117,43 @@ export function pinFontSizes(root: HTMLElement): { css: string; unpin: () => voi
 /** Attribute stamped on text blocks while their width is pinned for an export (value: unique index). */
 export const PIN_WIDTH_ATTR = 'data-export-w';
 
-/** Slack added to a pinned width: more than the 1/64 px layout unit, far below anything visible. */
+/** Slack added to a text block's pinned width: more than the 1/64 px layout unit, far below anything visible. */
 export const PIN_WIDTH_SLACK_PX = 0.03;
 
 /**
  * html-to-image also bakes each element's computed `width` into the clone as a fixed px value. The
  * computed value is rounded to 3 decimals, so a block that was sized to its own text (for instance a
  * centred "Course Title: Software Engineering" line) ends up a hair narrower than the text and wraps
- * its last word in the export although it fits in the browser. Give every block that directly holds
- * text a `!important` width rule that is `PIN_WIDTH_SLACK_PX` wider than the baked one. Elements are
- * stamped with a unique index (their widths differ); `unpin` removes the stamps again.
+ * its last word in the export although it fits in the browser.
+ *
+ * Every block that directly holds text gets a `!important` width rule `PIN_WIDTH_SLACK_PX` wider than
+ * the baked one. The same rounding hits shrink-to-fit wrappers (a flex-wrap row of such lines inside an
+ * `align-items: center` column), which hold no text themselves, so containers are widened by what their
+ * contents were widened by: the sum for rows, grids and inline flow (children sit side by side), the
+ * maximum for stacked blocks and column flexes. Elements are stamped with a unique index (their widths
+ * differ); `unpin` removes the stamps again. The root keeps its fixed size.
  */
 export function pinTextWidths(root: HTMLElement): { css: string; unpin: () => void } {
   const rules: string[] = [];
   const stamped: Element[] = [];
-  Array.from(root.querySelectorAll('*')).forEach((el, i) => {
+  let counter = 0;
+  const visit = (el: Element): number => {
+    const index = counter++;
+    const childSlacks = Array.from(el.children, visit);
+    const style = getComputedStyle(el);
+    const sideBySide =
+      /grid|inline/.test(style.display) || (style.display.includes('flex') && !style.flexDirection.startsWith('column'));
+    const fromChildren = sideBySide ? childSlacks.reduce((a, b) => a + b, 0) : Math.max(0, ...childSlacks);
     const holdsText = Array.from(el.childNodes).some((n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim() !== '');
-    const width = getComputedStyle(el).width;
-    if (!holdsText || !/^[\d.]+px$/.test(width)) return;
-    el.setAttribute(PIN_WIDTH_ATTR, String(i));
-    stamped.push(el);
-    rules.push(`[${PIN_WIDTH_ATTR}="${i}"]{width:${Number((parseFloat(width) + PIN_WIDTH_SLACK_PX).toFixed(3))}px!important}`);
-  });
+    const slack = (holdsText ? PIN_WIDTH_SLACK_PX : 0) + fromChildren;
+    if (el !== root && slack > 0 && /^[\d.]+px$/.test(style.width)) {
+      el.setAttribute(PIN_WIDTH_ATTR, String(index));
+      stamped.push(el);
+      rules.push(`[${PIN_WIDTH_ATTR}="${index}"]{width:${Number((parseFloat(style.width) + slack).toFixed(3))}px!important}`);
+    }
+    return slack;
+  };
+  Array.from(root.children).forEach(visit);
   return { css: rules.join('\n'), unpin: () => stamped.forEach((el) => el.removeAttribute(PIN_WIDTH_ATTR)) };
 }
 

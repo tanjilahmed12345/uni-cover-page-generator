@@ -206,6 +206,65 @@ describe('pinTextWidths', () => {
   });
 });
 
+describe('pinTextWidths containers', () => {
+  const textBlock = (width: string) => {
+    const p = document.createElement('p');
+    p.style.width = width;
+    p.textContent = 'text';
+    return p;
+  };
+  const container = (display: string, flexDirection: string, width: string, ...children: HTMLElement[]) => {
+    const div = document.createElement('div');
+    div.style.display = display;
+    div.style.flexDirection = flexDirection;
+    div.style.width = width;
+    div.append(...children);
+    return div;
+  };
+  const widthRuleFor = (css: string, el: Element) => {
+    const idx = el.getAttribute(PIN_WIDTH_ATTR);
+    const m = new RegExp(`\\[${PIN_WIDTH_ATTR}="${idx}"\\]\\{width:([\\d.]+)px!important\\}`).exec(css);
+    return m ? Number(m[1]) : null;
+  };
+
+  it('widens a flex row wrapper by the sum of its children slack (a shrink-to-fit wrap row)', () => {
+    const row = container('flex', 'row', '500.5px', textBlock('100px'), textBlock('200px'), textBlock('150px'));
+    const root = document.createElement('div');
+    root.appendChild(row);
+    document.body.appendChild(root);
+    const { css, unpin } = pinTextWidths(root);
+    expect(widthRuleFor(css, row)).toBeCloseTo(500.5 + 3 * PIN_WIDTH_SLACK_PX, 3);
+    unpin();
+    root.remove();
+  });
+
+  it('widens column flex and block wrappers by the largest slack, and nests through several levels', () => {
+    const row = container('flex', 'row', '300px', textBlock('100px'), textBlock('200px'));
+    const column = container('flex', 'column', '300px', row, textBlock('300px'));
+    const block = container('block', 'row', '300px', column);
+    const root = document.createElement('div');
+    root.appendChild(block);
+    document.body.appendChild(root);
+    const { css, unpin } = pinTextWidths(root);
+    expect(widthRuleFor(css, row)).toBeCloseTo(300 + 2 * PIN_WIDTH_SLACK_PX, 3);
+    expect(widthRuleFor(css, column)).toBeCloseTo(300 + 2 * PIN_WIDTH_SLACK_PX, 3);
+    expect(widthRuleFor(css, block)).toBeCloseTo(300 + 2 * PIN_WIDTH_SLACK_PX, 3);
+    unpin();
+    root.remove();
+  });
+
+  it('never pins the root and leaves containers without text alone', () => {
+    const empty = container('flex', 'row', '100px');
+    const root = container('block', 'row', '794px', empty);
+    document.body.appendChild(root);
+    const { css, unpin } = pinTextWidths(root);
+    expect(css).toBe('');
+    expect(root.hasAttribute(PIN_WIDTH_ATTR)).toBe(false);
+    unpin();
+    root.remove();
+  });
+});
+
 describe('buildFontEmbedCSS', () => {
   beforeEach(() => clearFontEmbedCache());
 

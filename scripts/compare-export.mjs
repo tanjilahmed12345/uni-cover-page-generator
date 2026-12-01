@@ -12,12 +12,17 @@
  *   node scripts/compare-export.mjs --layout a,b --out dir   # subset / output dir
  *   node scripts/compare-export.mjs --pdf                    # also download the PDF for each layout
  *   node scripts/compare-export.mjs --max-mean 6             # exit 1 if any mean abs diff exceeds 6
+ *   node scripts/compare-export.mjs --max-band 6             # exit 1 if any text-line band differs in more than 6% of its pixels
  *   node scripts/compare-export.mjs --url http://127.0.0.1:4173   # use a running server
  *   CHROME_PATH=/path/to/chrome node scripts/compare-export.mjs
  *
  * "mean" is the mean absolute RGB difference per pixel (0..255); "px>40" is the share of pixels that
  * differ by more than 40. Both are small (antialiasing only) when the export matches the browser. Text
  * that is offset by a few px gives a clearly higher number and doubled glyphs in the diff image.
+ * Whole-page numbers dilute a single wrapped line of small text (it can hide at a mean of 0.4), so
+ * "band" is the worst horizontal strip (one text line high, BAND_PX image px) as the share of its pixels
+ * that differ by more than 40. Antialiasing-only exports stay under about 2% (a sub-pixel shift of huge glyphs
+ * reaches 3-5%); a line that wraps differently shows about 9% or more. Use --max-band 6 to fail on it.
  * Chrome is started with --remote-debugging-port=0 and only the processes started here are killed.
  * The "engine" column says whether the export used the primary path or logged the html2canvas
  * fallback. Needs Node 22+ (global WebSocket).
@@ -33,7 +38,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function parseArgs(argv) {
-  const args = { layouts: [], url: null, out: path.join(root, 'tmp', 'export-compare'), chrome: process.env.CHROME_PATH ?? null, pdf: false, maxMean: null };
+  const args = { layouts: [], url: null, out: path.join(root, 'tmp', 'export-compare'), chrome: process.env.CHROME_PATH ?? null, pdf: false, maxMean: null, maxBand: null };
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
     if (a === '--layout') args.layouts.push(...argv[++i].split(',').filter(Boolean));
@@ -42,6 +47,7 @@ function parseArgs(argv) {
     else if (a === '--chrome') args.chrome = argv[++i];
     else if (a === '--pdf') args.pdf = true;
     else if (a === '--max-mean') args.maxMean = Number(argv[++i]);
+    else if (a === '--max-band') args.maxBand = Number(argv[++i]);
     else if (a === '--help' || a === '-h') {
       console.log('See the header of scripts/compare-export.mjs for usage.');
       process.exit(0);
@@ -115,10 +121,15 @@ async function inPageCompare(nativeB64, exportB64) {
   const diff = new ImageData(w, h);
   let sum = 0;
   let big = 0;
+  const BAND_PX = 40;
+  const bands = new Array(Math.ceil(h / BAND_PX)).fill(0);
   for (let i = 0; i < da.data.length; i += 4) {
     const d = (Math.abs(da.data[i] - db.data[i]) + Math.abs(da.data[i + 1] - db.data[i + 1]) + Math.abs(da.data[i + 2] - db.data[i + 2])) / 3;
     sum += d;
-    if (d > 40) big += 1;
+    if (d > 40) {
+      big += 1;
+      bands[Math.floor(i / 4 / w / BAND_PX)] += 1;
+    }
     const v = 255 - Math.min(255, d * 3);
     diff.data[i] = diff.data[i + 1] = diff.data[i + 2] = v;
     diff.data[i + 3] = 255;
@@ -142,7 +153,7 @@ async function inPageCompare(nativeB64, exportB64) {
   sx.drawImage(A, 0, 0, w, h, 0, 0, sw, sh);
   sx.drawImage(B, 0, 0, w, h, sw + gap, 0, sw, sh);
   sx.drawImage(dc, 0, 0, w, h, (sw + gap) * 2, 0, sw, sh);
-  return { nativeSize: [A.width, A.height], exportSize: [B.width, B.height], mean: sum / (w * h), bigFrac: big / (w * h), diff: png(dc), side: png(sc) };
+  return { nativeSize: [A.width, A.height], exportSize: [B.width, B.height], mean: sum / (w * h), bigFrac: big / (w * h), band: (Math.max(...bands) / (w * BAND_PX)) * 100, diff: png(dc), side: png(sc) };
 }
 
 async function main() {
@@ -318,11 +329,12 @@ async function main() {
       const res = await ev(`(${inPageCompare.toString()})(${JSON.stringify(a)}, ${JSON.stringify(b)})`);
       fs.writeFileSync(path.join(args.out, `${id}-diff.png`), Buffer.from(res.diff, 'base64'));
       fs.writeFileSync(path.join(args.out, `${id}-compare.png`), Buffer.from(res.side, 'base64'));
-      rows.push({ id, pressed, engine, ms, mean: res.mean, big: res.bigFrac * 100, nativeSize: res.nativeSize, exportSize: res.exportSize });
+      rows.push({ id, pressed, engine, ms, mean: res.mean, big: res.bigFrac * 100, band: res.band, nativeSize: res.nativeSize, exportSize: res.exportSize });
     }
 
-    console.log('\n' + 'layout'.padEnd(26) + 'engine'.padEnd(10) + 'native'.padEnd(12) + 'export'.padEnd(12) + 'mean'.padEnd(8) + 'px>40'.padEnd(9) + 'time');
+    console.log('\n' + 'layout'.padEnd(26) + 'engine'.padEnd(10) + 'native'.padEnd(12) + 'export'.padEnd(12) + 'mean'.padEnd(8) + 'px>40'.padEnd(9) + 'band'.padEnd(8) + 'time');
     let worst = 0;
+    let worstBand = 0;
     let failed = 0;
     for (const r of rows) {
       if (r.error) {
@@ -331,10 +343,11 @@ async function main() {
         continue;
       }
       worst = Math.max(worst, r.mean);
+      worstBand = Math.max(worstBand, r.band);
       const mismatch = r.nativeSize.join('x') !== r.exportSize.join('x');
       if (mismatch) failed += 1;
       console.log(
-        `${r.id.padEnd(25)} ${r.engine.padEnd(9)} ${r.nativeSize.join('x').padEnd(11)} ${r.exportSize.join('x').padEnd(11)} ${r.mean.toFixed(2).padEnd(7)} ${(r.big.toFixed(2) + '%').padEnd(8)} ${(r.ms / 1000).toFixed(1)}s${mismatch ? '  SIZE MISMATCH' : ''}`,
+        `${r.id.padEnd(25)} ${r.engine.padEnd(9)} ${r.nativeSize.join('x').padEnd(11)} ${r.exportSize.join('x').padEnd(11)} ${r.mean.toFixed(2).padEnd(7)} ${(r.big.toFixed(2) + '%').padEnd(8)} ${(r.band.toFixed(2) + '%').padEnd(7)} ${(r.ms / 1000).toFixed(1)}s${mismatch ? '  SIZE MISMATCH' : ''}`,
       );
     }
     // Chrome may recreate empty download folders after they were removed; sweep them.
@@ -344,6 +357,10 @@ async function main() {
     console.log(`\nImages in ${args.out} (<id>-compare.png is native | export | diff).`);
     if (args.maxMean != null && worst > args.maxMean) {
       console.log(`Worst mean diff ${worst.toFixed(2)} exceeds --max-mean ${args.maxMean}.`);
+      failed += 1;
+    }
+    if (args.maxBand != null && worstBand > args.maxBand) {
+      console.log(`Worst band diff ${worstBand.toFixed(2)}% exceeds --max-band ${args.maxBand}.`);
       failed += 1;
     }
     await cleanup();
