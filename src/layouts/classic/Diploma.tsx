@@ -113,7 +113,9 @@ export const Diploma: React.FC<LayoutProps> = (p) => {
             charWidth={0.78}
             style={{ textTransform: 'uppercase', letterSpacing: '0.1em', lineHeight: 1.25 }}
           />
-          <DiamondRule line={palette.accent} gem={palette.primary} width={220} />
+          <div style={{ paddingTop: 6 }}>
+              <DiamondRule line={palette.accent} gem={palette.primary} width={220} />
+            </div>
           <DocType
             p={p}
             size={56}

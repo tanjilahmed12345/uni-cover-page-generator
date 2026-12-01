@@ -2,11 +2,14 @@ import React from 'react';
 import type { LayoutProps } from '../types';
 import { Logo } from '../shared/Logo';
 import { textStyle } from '../shared/text';
+import { InitialCap } from './InitialCap';
 import { DateLine, DiamondRule, DocType, PartyLines, UniName } from './parts';
 import { PAGE_W, filled, labelStyle, logoShown, partyBy, partyTo } from './helpers';
 
 const SIDE = 70;
 const WIDTH = PAGE_W - SIDE * 2;
+/** Width reserved for the hanging initial plus its gap. */
+const CAP_COL = 114;
 
 /** Manuscript: paper-toned page, running header and footer, drop cap on the project title. */
 export const Manuscript: React.FC<LayoutProps> = (p) => {
@@ -29,7 +32,7 @@ export const Manuscript: React.FC<LayoutProps> = (p) => {
     size: 42,
     family: 'heading',
     weight: 400,
-    width: WIDTH - 110,
+    width: WIDTH - CAP_COL,
     maxLines: 5,
     maxHeight: 250,
     charWidth: 0.52,
@@ -37,7 +40,6 @@ export const Manuscript: React.FC<LayoutProps> = (p) => {
   const size = ts.fontSize as number;
   const lineH = Math.round(size * 1.25);
   const capBox = lineH * 2;
-  const capSize = Math.round(capBox * 1.2);
 
   const hairline = (
     <div aria-hidden="true" style={{ borderTop: `1px solid ${palette.primary}`, paddingTop: 3 }}>
@@ -98,26 +100,23 @@ export const Manuscript: React.FC<LayoutProps> = (p) => {
               weight={400}
               style={{ fontVariant: 'small-caps', letterSpacing: '0.08em' }}
             />
-            <DiamondRule line={palette.accent} gem={palette.primary} width={170} />
+            <div style={{ paddingTop: 6 }}>
+              <DiamondRule line={palette.accent} gem={palette.primary} width={170} />
+            </div>
           </div>
         )}
 
         {hasTitle && (
-          <div style={{ display: 'flow-root', textAlign: 'left' }}>
-            <h2 style={{ margin: 0, color: palette.ink, ...ts, lineHeight: `${lineH}px` }}>
-              <span data-allow-overflow
-                style={{
-                  float: 'left',
-                  fontSize: capSize,
-                  lineHeight: `${capBox}px`,
-                  height: capBox,
-                  marginRight: 12,
-                  marginTop: 2,
-                  color: palette.primary,
-                  fontWeight: 400,
-                  fontStyle: 'normal',
-                }}
-              >
+          <div style={{ position: 'relative', paddingLeft: CAP_COL, minHeight: capBox, textAlign: 'left' }}>
+            <InitialCap
+              char={first}
+              family={String(ts.fontFamily)}
+              color={palette.primary}
+              textSize={size}
+              lineHeight={lineH}
+            />
+            <h2 aria-label={title} style={{ margin: 0, color: palette.ink, ...ts, lineHeight: `${lineH}px` }}>
+              <span aria-hidden="true" style={{ position: 'absolute', visibility: 'hidden' }}>
                 {first}
               </span>
               {rest}
