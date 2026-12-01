@@ -7,6 +7,9 @@ import { ModernCards } from '../modern/ModernCards';
 import { ModernBigNumber } from '../modern/ModernBigNumber';
 import { ModernSwiss } from '../modern/ModernSwiss';
 import { ModernBand } from '../modern/ModernBand';
+import { ModernTimeline } from '../modern/ModernTimeline';
+import { ModernMesh } from '../modern/ModernMesh';
+import { ModernReport } from '../modern/ModernReport';
 
 /** Modern pack. Add layouts here (and their components under src/layouts/modern/). */
 export const modernLayouts: CoverLayout[] = [
@@ -36,7 +39,7 @@ export const modernLayouts: CoverLayout[] = [
     category: 'Modern',
     description: 'Solid colour hero with a huge title, a logo tile on its edge and a clean two-column details grid.',
     tags: ['hero', 'bold', 'big-title', 'corporate', 'two-column'],
-    defaultPaletteId: 'modern-electric-graphite',
+    defaultPaletteId: 'modern-black-lime',
     defaultFontPairId: 'modern-sora-manrope',
     Component: ModernHero,
   },
@@ -89,5 +92,35 @@ export const modernLayouts: CoverLayout[] = [
     defaultPaletteId: 'modern-electric-graphite',
     defaultFontPairId: 'modern-jakarta',
     Component: ModernBand,
+  },
+  {
+    id: 'modern-timeline',
+    name: 'Timeline',
+    category: 'Modern',
+    description: 'Course, project, submitted by, submitted to and date laid out as a vertical stepper with accent dots and line.',
+    tags: ['timeline', 'stepper', 'vertical', 'process', 'accent'],
+    defaultPaletteId: 'modern-teal-coral',
+    defaultFontPairId: 'modern-urbanist-jakarta',
+    Component: ModernTimeline,
+  },
+  {
+    id: 'modern-gradient-mesh',
+    name: 'Gradient Mesh',
+    category: 'Modern',
+    description: 'Soft multi-stop gradient header with a frosted panel holding the title and course.',
+    tags: ['gradient', 'frosted', 'soft', 'colourful', 'panel'],
+    defaultPaletteId: 'modern-purple-mint',
+    defaultFontPairId: 'modern-sora-manrope',
+    Component: ModernMesh,
+  },
+  {
+    id: 'modern-corporate-report',
+    name: 'Corporate Report',
+    category: 'Modern',
+    description: 'Accent bar, top-right logo, big left-aligned title, a striped info table and a university and date footer.',
+    tags: ['report', 'corporate', 'table', 'business', 'left-aligned'],
+    defaultPaletteId: 'modern-electric-graphite',
+    defaultFontPairId: 'modern-archivo-manrope',
+    Component: ModernReport,
   },
 ];
