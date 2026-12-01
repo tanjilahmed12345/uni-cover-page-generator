@@ -149,3 +149,14 @@ elements outside the canvas, content larger than its box, and overlapping text/i
 `data-allow-overlap` to an element only for intentional effects (bleeding ornaments, watermarks).
 Always open the `--shots` images and look at them too, in more than one palette and font pair
 (`&palette=...&fonts=...`), including a dark palette and the Bangla pair.
+
+### Export fidelity
+
+Download PNG/JPG/WEBP/PDF render the cover with html-to-image (SVG foreignObject: the browser lays out
+the text itself) and fall back to html2canvas automatically if that throws. Anything the browser can
+draw normally (floats, inline-flex, shadows, negative-offset SVG, canvas, text-shadow) exports correctly.
+After `npm run build`, `npm run check:export` drives the real app's "Download PNG" for every layout and
+compares it with the native render (side-by-side images plus a mean-diff number; around 1-2 is
+anti-aliasing only, 8+ means something differs, so look at `<id>-compare.png`). Keep wrapped titles a few px
+narrower than their box: a line that fits with under 1 px to spare can wrap differently between the
+browser and the exported image.

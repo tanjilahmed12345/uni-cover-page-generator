@@ -329,6 +329,10 @@ async function main() {
         `${r.id.padEnd(25)} ${r.engine.padEnd(9)} ${r.nativeSize.join('x').padEnd(11)} ${r.exportSize.join('x').padEnd(11)} ${r.mean.toFixed(2).padEnd(7)} ${(r.big.toFixed(2) + '%').padEnd(8)} ${(r.ms / 1000).toFixed(1)}s${mismatch ? '  SIZE MISMATCH' : ''}`,
       );
     }
+    // Chrome may recreate empty download folders after they were removed; sweep them.
+    for (const name of fs.readdirSync(args.out)) {
+      if (name.startsWith('dl-')) fs.rmSync(path.join(args.out, name), { recursive: true, force: true });
+    }
     console.log(`\nImages in ${args.out} (<id>-compare.png is native | export | diff).`);
     if (args.maxMean != null && worst > args.maxMean) {
       console.log(`Worst mean diff ${worst.toFixed(2)} exceeds --max-mean ${args.maxMean}.`);
