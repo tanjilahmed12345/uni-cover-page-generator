@@ -1,24 +1,8 @@
 import type React from 'react';
-import type { VisibilityState } from '@/types/cover-page';
 import { contrastRatio } from '@/lib/color';
-import type { FontOverride, FontPair, LogoProps, Palette } from '../types';
+import type { FontOverride, FontPair, Palette } from '../types';
 
 /** Helpers private to the creative pack (shape generation, colour mixing, shared small blocks). */
-
-export const PAGE_W = 794;
-export const PAGE_H = 1123;
-
-/** Linear mix of two 6-digit hex colours (t = 0 gives `a`, t = 1 gives `b`). Returns hex, never rgba. */
-export function mix(a: string, b: string, t: number): string {
-  const pa = parseInt(a.slice(1), 16);
-  const pb = parseInt(b.slice(1), 16);
-  const ch = (shift: number) => {
-    const ca = (pa >> shift) & 255;
-    const cb = (pb >> shift) & 255;
-    return Math.round(ca + (cb - ca) * t);
-  };
-  return `#${((1 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).slice(1)}`;
-}
 
 /** Seeded PRNG (mulberry32) so previews, thumbnails and exports are identical. */
 export function mulberry32(seed: number): () => number {
@@ -45,14 +29,6 @@ export const displayWeight = (fonts: FontPair, bold: number = 700): number => (i
 
 /** Font for labels/terminal text: the pair's accent face when it has one, otherwise the heading face. */
 export const labelFont = (fonts: FontPair): string => fonts.accent ?? fonts.heading;
-
-/** Derived flags shared by every layout. */
-export function layoutBits(v: VisibilityState, logo: LogoProps) {
-  return {
-    showLogo: v.logo && !!logo.url && !logo.error,
-    hasCourse: v.courseCode || v.courseTitle,
-  };
-}
 
 /** Text that looks outlined without -webkit-text-stroke or SVG text (both render badly in html2canvas). */
 export function outlinedText(fill: string, outline: string, width: number): React.CSSProperties {

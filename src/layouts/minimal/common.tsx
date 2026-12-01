@@ -4,13 +4,6 @@ import type { LogoProps, Palette } from '../types';
 
 /** Helpers private to the minimal pack. */
 
-export const PAGE_WIDTH = 794;
-
-/** True when the logo will actually render (visible, has a url and did not fail to load). */
-export function logoShows(logo: LogoProps, visible: boolean): boolean {
-  return visible && !!logo.url && !logo.error;
-}
-
 const STOP_WORDS = new Set(['of', 'the', 'and', 'for', 'in', 'at', 'on', 'de', 'la', '&']);
 
 /**

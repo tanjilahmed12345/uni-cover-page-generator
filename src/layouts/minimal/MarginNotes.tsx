@@ -4,12 +4,13 @@ import type { FieldItem } from '../shared/party';
 import { Logo } from '../shared/Logo';
 import { buildSubmittedBy, buildSubmittedTo } from '../shared/party';
 import { textStyle } from '../shared/text';
-import { caps, track, itemText, logoShows, PAGE_WIDTH } from './common';
+import { caps, track, itemText } from './common';
+import { PAGE_W, logoShows } from '../shared/page';
 
 const PAD_X = 64;
 const LABEL_WIDTH = 124;
 const COLUMN_GAP = 28;
-const VALUE_WIDTH = PAGE_WIDTH - PAD_X * 2 - LABEL_WIDTH - COLUMN_GAP;
+const VALUE_WIDTH = PAGE_W - PAD_X * 2 - LABEL_WIDTH - COLUMN_GAP;
 
 /** Editorial spec sheet: a narrow column of labels (COURSE, TITLE, BY, TO, DATE) beside a wide column of values. */
 export const MarginNotes: React.FC<LayoutProps> = ({ data, visibility: v, palette, fonts, overrides, logo, options }) => {

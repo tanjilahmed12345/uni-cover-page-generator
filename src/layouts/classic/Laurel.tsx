@@ -1,8 +1,11 @@
 import React from 'react';
 import type { LayoutProps } from '../types';
 import { Logo } from '../shared/Logo';
-import { DateLine, DiamondRule, DocType, PartyLines, ProjectTitle, UniName } from './parts';
-import { courseRows, labelStyle, logoShown, partyBy, partyTo, starPath } from './helpers';
+import { DateLine, DocType, PartyLines, ProjectTitle, UniName } from './parts';
+import { courseRows, labelStyle, partyBy, partyTo } from './helpers';
+import { DiamondRule } from '../shared/decor';
+import { logoShown } from '../shared/page';
+import { starPath } from '../shared/shapes';
 
 const BW = 112; // branch box
 const BH = 196;

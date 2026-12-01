@@ -5,10 +5,11 @@ import { Logo } from '../shared/Logo';
 import { DotRule } from '../shared/decor';
 import { buildSubmittedBy, buildSubmittedTo } from '../shared/party';
 import { textStyle } from '../shared/text';
-import { caps, logoShows, PAGE_WIDTH } from './common';
+import { caps } from './common';
+import { PAGE_W, logoShows } from '../shared/page';
 
 const PAD_X = 88;
-const CONTENT_WIDTH = PAGE_WIDTH - PAD_X * 2;
+const CONTENT_WIDTH = PAGE_W - PAD_X * 2;
 const BENGALI_SERIF = "'Noto Serif Bengali'";
 const BENGALI_SANS = "'Hind Siliguri'";
 

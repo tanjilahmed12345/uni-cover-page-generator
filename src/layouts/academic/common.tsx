@@ -5,13 +5,6 @@ import type { LogoProps, Palette } from '../types';
 
 /** Helpers private to the academic pack. */
 
-export const PAGE_WIDTH = 794;
-
-/** True when the logo will actually render (visible, has a url and did not fail to load). */
-export function logoShows(logo: LogoProps, visible: boolean): boolean {
-  return visible && !!logo.url && !logo.error;
-}
-
 /** Full labels for table headers and form rows, keyed by the visibility key that owns the field. */
 const LABELS: Partial<Record<keyof VisibilityState, string>> = {
   submittedByName: 'Name',

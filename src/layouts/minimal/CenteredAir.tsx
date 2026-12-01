@@ -4,10 +4,11 @@ import type { FieldItem } from '../shared/party';
 import { Logo } from '../shared/Logo';
 import { buildSubmittedBy, buildSubmittedTo } from '../shared/party';
 import { textStyle } from '../shared/text';
-import { caps, track, itemText, logoShows, PAGE_WIDTH } from './common';
+import { caps, track, itemText } from './common';
+import { PAGE_W, logoShows } from '../shared/page';
 
 const PAD_X = 92;
-const CONTENT_WIDTH = PAGE_WIDTH - PAD_X * 2;
+const CONTENT_WIDTH = PAGE_W - PAD_X * 2;
 
 /** Everything centred with extreme whitespace, a light serif, small-caps labels and one short hairline. */
 export const CenteredAir: React.FC<LayoutProps> = ({ data, visibility: v, palette, fonts, overrides, logo, options }) => {

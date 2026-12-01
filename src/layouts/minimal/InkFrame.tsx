@@ -4,7 +4,8 @@ import type { FieldItem } from '../shared/party';
 import { Logo } from '../shared/Logo';
 import { buildSubmittedBy, buildSubmittedTo } from '../shared/party';
 import { textStyle } from '../shared/text';
-import { caps, track, itemText, logoShows } from './common';
+import { caps, track, itemText } from './common';
+import { logoShows } from '../shared/page';
 
 const FRAME_INSET = 30;
 const FRAME_WIDTH = 8;

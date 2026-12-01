@@ -2,7 +2,8 @@ import React from 'react';
 import type { LayoutProps } from '../types';
 import { Logo } from '../shared/Logo';
 import { DateLine, DocType, PartyInline, ProjectTitle, UniName } from './parts';
-import { courseRows, labelStyle, logoShown, partyBy, partyTo } from './helpers';
+import { courseRows, labelStyle, partyBy, partyTo } from './helpers';
+import { logoShown } from '../shared/page';
 
 const LEFT = 118;
 const RIGHT = 62;

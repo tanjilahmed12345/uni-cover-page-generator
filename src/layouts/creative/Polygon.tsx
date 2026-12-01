@@ -3,7 +3,9 @@ import type { LayoutProps, Palette } from '../types';
 import { Logo } from '../shared/Logo';
 import { textStyle } from '../shared/text';
 import { Parties } from './common';
-import { clamp, headCw, layoutBits, mix, mulberry32, r1, PAGE_W } from './helpers';
+import { clamp, headCw, mulberry32, r1 } from './helpers';
+import { PAGE_W, layoutBits } from '../shared/page';
+import { mix } from '../shared/color';
 
 const PAD = 56;
 const CONTENT_W = PAGE_W - PAD * 2;

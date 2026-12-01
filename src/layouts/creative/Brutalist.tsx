@@ -4,7 +4,8 @@ import { Logo } from '../shared/Logo';
 import { fitFontSize, textStyle } from '../shared/text';
 import { buildSubmittedBy, buildSubmittedTo } from '../shared/party';
 import { FieldList } from '../shared/fields';
-import { PAGE_W, displayWeight, headCw, layoutBits, outlinedText, readableOn } from './helpers';
+import { displayWeight, headCw, outlinedText, readableOn } from './helpers';
+import { PAGE_W, layoutBits } from '../shared/page';
 
 const PAD = 34;
 const BORDER = 6;

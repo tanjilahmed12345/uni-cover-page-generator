@@ -3,7 +3,9 @@ import type { LayoutProps } from '../types';
 import { Logo } from '../shared/Logo';
 import { textStyle } from '../shared/text';
 import { Decor, Parties } from './common';
-import { PAGE_H, PAGE_W, headCw, layoutBits, mix } from './helpers';
+import { headCw } from './helpers';
+import { PAGE_H, PAGE_W, layoutBits } from '../shared/page';
+import { mix } from '../shared/color';
 
 const PAD = 56;
 const CONTENT_W = PAGE_W - PAD * 2;

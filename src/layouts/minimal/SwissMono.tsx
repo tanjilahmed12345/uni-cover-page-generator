@@ -3,10 +3,11 @@ import type { LayoutProps } from '../types';
 import { Logo } from '../shared/Logo';
 import { buildSubmittedBy, buildSubmittedTo } from '../shared/party';
 import { textStyle } from '../shared/text';
-import { caps, track, itemText, logoShows, PAGE_WIDTH } from './common';
+import { caps, track, itemText } from './common';
+import { PAGE_W, logoShows } from '../shared/page';
 
 const PAD_X = 64;
-const CONTENT_WIDTH = PAGE_WIDTH - PAD_X * 2;
+const CONTENT_WIDTH = PAGE_W - PAD_X * 2;
 const INFO_WIDTH = 236;
 
 /** Swiss style: a huge bottom-left title, everything else set tiny in a narrow top-right column, one hairline. */

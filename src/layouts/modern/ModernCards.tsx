@@ -1,7 +1,8 @@
 import React from 'react';
 import type { LayoutProps } from '../types';
 import { DocType, Hair, Label, LogoTile, Party, ProjectTitle, UniversityName } from './parts';
-import { derive, withAlpha } from './helpers';
+import { derive } from './helpers';
+import { withAlpha } from '../shared/color';
 
 const PAD_X = 48;
 const CONTENT_W = 794 - PAD_X * 2;

@@ -1,7 +1,8 @@
 import React from 'react';
 import type { LayoutProps } from '../types';
 import { CourseBlock, DateBlock, DocType, Hair, Label, LogoTile, Party, ProjectTitle, UniversityName } from './parts';
-import { derive, withAlpha } from './helpers';
+import { derive } from './helpers';
+import { withAlpha } from '../shared/color';
 
 const SIDEBAR_W = 270;
 const SIDE_PAD = 30;

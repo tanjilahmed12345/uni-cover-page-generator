@@ -4,10 +4,11 @@ import type { FieldItem } from '../shared/party';
 import { Logo } from '../shared/Logo';
 import { buildSubmittedBy, buildSubmittedTo } from '../shared/party';
 import { fitFontSize, textStyle } from '../shared/text';
-import { caps, track, labelOf, logoShows, PAGE_WIDTH } from './common';
+import { caps, track, labelOf } from './common';
+import { PAGE_W, logoShows } from '../shared/page';
 
 const PAD_X = 56;
-const CONTENT_WIDTH = PAGE_WIDTH - PAD_X * 2;
+const CONTENT_WIDTH = PAGE_W - PAD_X * 2;
 
 /** Printed-form style assignment cover: header table, big document-type label, ruled submitted-by/to form. */
 export const AssignmentSheet: React.FC<LayoutProps> = ({ data, visibility: v, palette, fonts, overrides, logo, options }) => {

@@ -3,7 +3,9 @@ import type { LayoutProps } from '../types';
 import { Logo } from '../shared/Logo';
 import { textStyle } from '../shared/text';
 import { Decor, Parties } from './common';
-import { PAGE_H, PAGE_W, headCw, layoutBits, mix, mulberry32, r1 } from './helpers';
+import { headCw, mulberry32, r1 } from './helpers';
+import { PAGE_H, PAGE_W, layoutBits } from '../shared/page';
+import { mix } from '../shared/color';
 
 const SIDE = 118;
 const CONTENT_W = PAGE_W - SIDE * 2;

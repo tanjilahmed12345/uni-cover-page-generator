@@ -3,10 +3,11 @@ import type { LayoutProps } from '../types';
 import { Logo } from '../shared/Logo';
 import { buildSubmittedBy, buildSubmittedTo } from '../shared/party';
 import { textStyle } from '../shared/text';
-import { caps, track, formatMonthYear, headingRoom, logoShows, PAGE_WIDTH } from './common';
+import { caps, track, formatMonthYear, headingRoom } from './common';
+import { PAGE_W, logoShows } from '../shared/page';
 
 const PAD_X = 84;
-const CONTENT_WIDTH = PAGE_WIDTH - PAD_X * 2;
+const CONTENT_WIDTH = PAGE_W - PAD_X * 2;
 
 /** Formal thesis / project title page in strict centred typography (IEEE-style hierarchy). */
 export const ThesisTitlePage: React.FC<LayoutProps> = ({ data, visibility: v, palette, fonts, overrides, logo, options }) => {

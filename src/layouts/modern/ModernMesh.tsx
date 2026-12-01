@@ -11,7 +11,8 @@ import {
   ProjectTitle,
   UniversityName,
 } from "./parts";
-import { derive, withAlpha } from "./helpers";
+import { derive } from "./helpers";
+import { withAlpha } from "../shared/color";
 
 const PAD_X = 48;
 const CONTENT_W = 794 - PAD_X * 2;

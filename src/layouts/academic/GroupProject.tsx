@@ -3,10 +3,11 @@ import type { LayoutProps } from '../types';
 import { Logo } from '../shared/Logo';
 import { buildSubmittedBy, buildSubmittedTo } from '../shared/party';
 import { textStyle } from '../shared/text';
-import { caps, cellStyle, columnShares, headCellStyle, headingRoom, labelOf, rowStyle, tableStyle, logoShows, PAGE_WIDTH } from './common';
+import { caps, cellStyle, columnShares, headCellStyle, headingRoom, labelOf, rowStyle, tableStyle } from './common';
+import { PAGE_W, logoShows } from '../shared/page';
 
 const PAD_X = 56;
-const CONTENT_WIDTH = PAGE_WIDTH - PAD_X * 2;
+const CONTENT_WIDTH = PAGE_W - PAD_X * 2;
 const SIDE_WIDTH = 236;
 const GAP = 30;
 

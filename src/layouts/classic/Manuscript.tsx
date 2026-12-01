@@ -3,8 +3,10 @@ import type { LayoutProps } from '../types';
 import { Logo } from '../shared/Logo';
 import { textStyle } from '../shared/text';
 import { InitialCap } from './InitialCap';
-import { DateLine, DiamondRule, DocType, PartyLines, UniName } from './parts';
-import { PAGE_W, filled, labelStyle, logoShown, partyBy, partyTo } from './helpers';
+import { DateLine, DocType, PartyLines, UniName } from './parts';
+import { filled, labelStyle, partyBy, partyTo } from './helpers';
+import { DiamondRule } from '../shared/decor';
+import { PAGE_W, logoShown } from '../shared/page';
 
 const SIDE = 70;
 const WIDTH = PAGE_W - SIDE * 2;

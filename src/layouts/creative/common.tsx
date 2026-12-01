@@ -2,7 +2,7 @@ import React from 'react';
 import type { CoverPageData, VisibilityState } from '@/types/cover-page';
 import { FieldList } from '../shared/fields';
 import { buildSubmittedBy, buildSubmittedTo } from '../shared/party';
-import { PAGE_H, PAGE_W } from './helpers';
+import { PAGE_H, PAGE_W } from '../shared/page';
 
 /** Wrapper for purely decorative SVG layers: ignored by the overflow checker because they may bleed. */
 export const Decor: React.FC<{ children: React.ReactNode; style?: React.CSSProperties }> = ({ children, style }) => (

@@ -4,10 +4,11 @@ import type { FieldItem } from '../shared/party';
 import { Logo } from '../shared/Logo';
 import { buildSubmittedBy, buildSubmittedTo } from '../shared/party';
 import { textStyle } from '../shared/text';
-import { caps, track, itemText, logoShows, monogramOf, PAGE_WIDTH } from './common';
+import { caps, track, itemText, monogramOf } from './common';
+import { PAGE_W, logoShows } from '../shared/page';
 
 const PAD_X = 80;
-const CONTENT_WIDTH = PAGE_WIDTH - PAD_X * 2;
+const CONTENT_WIDTH = PAGE_W - PAD_X * 2;
 const DISC = 212;
 
 /** Size of the initials so 1-5 letters always sit comfortably inside the disc. */

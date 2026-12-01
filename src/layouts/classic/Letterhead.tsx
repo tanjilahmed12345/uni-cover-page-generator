@@ -3,7 +3,8 @@ import type { LayoutProps } from '../types';
 import { Logo } from '../shared/Logo';
 import type { FieldItem } from '../shared/party';
 import { DateLine, DocType, PartyLines, ProjectTitle, UniName } from './parts';
-import { courseRows, filled, labelStyle, logoShown, partyBy, partyTo } from './helpers';
+import { courseRows, filled, labelStyle, partyBy, partyTo } from './helpers';
+import { logoShown } from '../shared/page';
 
 const SIDE = 64;
 const WIDTH = 794 - SIDE * 2;

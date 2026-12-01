@@ -1,8 +1,10 @@
 import React from 'react';
 import type { LayoutProps } from '../types';
 import { Logo } from '../shared/Logo';
-import { DateLine, DiamondRule, DocType, PartyLines, ProjectTitle, UniName } from './parts';
-import { PAGE_H, PAGE_W, courseRows, labelStyle, partyBy, partyTo } from './helpers';
+import { DateLine, DocType, PartyLines, ProjectTitle, UniName } from './parts';
+import { courseRows, labelStyle, partyBy, partyTo } from './helpers';
+import { DiamondRule } from '../shared/decor';
+import { PAGE_H, PAGE_W } from '../shared/page';
 
 const SIDE = 96;
 const WIDTH = PAGE_W - SIDE * 2;

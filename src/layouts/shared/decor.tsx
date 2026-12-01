@@ -163,3 +163,19 @@ export const Dots: React.FC<DotsProps> = ({ color, rows = 5, cols = 5, gap = 14,
     </svg>
   );
 };
+
+/** Line - diamond - line ornament. */
+export const DiamondRule: React.FC<{ line: string; gem: string; width?: number; style?: React.CSSProperties }> = ({
+  line,
+  gem,
+  width = 200,
+  style,
+}) => (
+  <svg aria-hidden="true" width={width} height={14} viewBox={`0 0 ${width} 14`} style={{ display: 'block', flexShrink: 0, ...style }}>
+    <line x1={0} y1={7} x2={width / 2 - 14} y2={7} stroke={line} strokeWidth={1} />
+    <line x1={width / 2 + 14} y1={7} x2={width} y2={7} stroke={line} strokeWidth={1} />
+    <rect x={width / 2 - 5} y={2} width={10} height={10} transform={`rotate(45 ${width / 2} 7)`} fill={gem} />
+    <circle cx={width / 2 - 14} cy={7} r={1.8} fill={gem} />
+    <circle cx={width / 2 + 14} cy={7} r={1.8} fill={gem} />
+  </svg>
+);
