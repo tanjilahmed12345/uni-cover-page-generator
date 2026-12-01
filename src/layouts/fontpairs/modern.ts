@@ -2,15 +2,21 @@ import type { FontPair } from '../types';
 
 /**
  * Modern pack font pairings. Ids MUST start with "modern-".
- * Add the Google Fonts families you use to `googleFamilies` in the form 'Family Name:wght@400;700'
- * or 'Family Name:ital,wght@0,400;0,700;1,400' (only the weights you use; no ranges). Families
- * shared with other packs are merged automatically.
- *
- * export const modernPairs: FontPair[] = [
- *   { id: 'modern-example', name: 'Heading + Body', heading: "'Cinzel', Georgia, serif", body: "'Lato', Arial, sans-serif" },
- * ];
- * export const googleFamilies = ['Cinzel:wght@500;700', 'Lato:wght@400;700'];
+ * Headings are only ever used at 700/800 and body text at 400-700, so only those weights are requested.
  */
-export const modernPairs: FontPair[] = [];
+const sans = (name: string) => `'${name}', 'Helvetica Neue', Arial, sans-serif`;
 
-export const googleFamilies: string[] = [];
+export const modernPairs: FontPair[] = [
+  { id: 'modern-sora-manrope', name: 'Sora + Manrope', heading: sans('Sora'), body: sans('Manrope') },
+  { id: 'modern-jakarta', name: 'Plus Jakarta Sans', heading: sans('Plus Jakarta Sans'), body: sans('Plus Jakarta Sans') },
+  { id: 'modern-archivo-manrope', name: 'Archivo + Manrope', heading: sans('Archivo'), body: sans('Manrope') },
+  { id: 'modern-urbanist-jakarta', name: 'Urbanist + Plus Jakarta Sans', heading: sans('Urbanist'), body: sans('Plus Jakarta Sans') },
+];
+
+export const googleFamilies: string[] = [
+  'Sora:wght@700;800',
+  'Manrope:wght@400;500;600;700',
+  'Plus Jakarta Sans:wght@400;500;600;700;800',
+  'Archivo:wght@700;800',
+  'Urbanist:wght@700;800',
+];
