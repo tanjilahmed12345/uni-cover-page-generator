@@ -79,7 +79,7 @@ export const creativeLayouts: CoverLayout[] = [
     category: 'Creative',
     description: 'Halftone dots fading from the corner under a bold condensed display title.',
     tags: ['halftone', 'dots', 'condensed', 'poster', 'bold'],
-    defaultPaletteId: 'creative-sunset-plum',
+    defaultPaletteId: 'creative-retro-mustard-teal',
     defaultFontPairId: 'creative-bebas-karla',
     Component: Halftone,
   },
