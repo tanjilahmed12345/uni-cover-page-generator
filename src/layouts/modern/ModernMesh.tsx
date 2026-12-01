@@ -29,6 +29,7 @@ export const ModernMesh: React.FC<LayoutProps> = (p) => {
           left: 0,
           right: 0,
           height: HEADER_H,
+          borderRadius: '0 0 44px 44px',
           background: `linear-gradient(135deg, ${palette.primary} 0%, ${palette.secondary} 52%, ${palette.accent} 100%)`,
         }}
       />
@@ -40,6 +41,7 @@ export const ModernMesh: React.FC<LayoutProps> = (p) => {
           left: 0,
           right: 0,
           height: HEADER_H,
+          borderRadius: '0 0 44px 44px',
           background: `radial-gradient(circle at 84% 86%, ${withAlpha(palette.accent, 0.85)} 0%, ${withAlpha(palette.accent, 0)} 52%)`,
         }}
       />
@@ -51,6 +53,7 @@ export const ModernMesh: React.FC<LayoutProps> = (p) => {
           left: 0,
           right: 0,
           height: HEADER_H,
+          borderRadius: '0 0 44px 44px',
           background: `radial-gradient(circle at 12% 8%, ${withAlpha(palette.primary, 0.9)} 0%, ${withAlpha(palette.primary, 0)} 60%)`,
         }}
       />

@@ -35,7 +35,7 @@ export const ModernTimeline: React.FC<LayoutProps> = (p) => {
     steps.push({
       key: 'project',
       label: 'Project',
-      body: <ProjectTitle p={p} color={palette.primary} size={38} width={CONTENT_W} maxLines={5} maxHeight={220} charWidth={0.6} />,
+      body: <ProjectTitle p={p} color={palette.primary} size={42} width={CONTENT_W} maxLines={5} maxHeight={230} charWidth={0.6} />,
     });
   }
   if (d.by.length > 0) {
@@ -118,7 +118,7 @@ export const ModernTimeline: React.FC<LayoutProps> = (p) => {
                 />
                 {!last && <div aria-hidden="true" style={{ width: 4, marginLeft: 8, flex: 1, background: palette.accent, borderRadius: 2 }} />}
               </div>
-              <div style={{ flex: 1, minWidth: 0, paddingBottom: last ? 0 : 26 }}>
+              <div style={{ flex: 1, minWidth: 0, paddingBottom: last ? 0 : 34 }}>
                 <Label fonts={fonts} color={palette.muted} size={11} style={{ marginBottom: 7, paddingTop: 3 }}>
                   {step.label}
                 </Label>
