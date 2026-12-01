@@ -1,10 +1,10 @@
 import React from 'react';
 import type { LayoutProps } from '../types';
-import { DocType, Hair, Label, LogoTile, Party, ProjectTitle, UniversityName, derive } from './parts';
+import { DocType, Hair, Label, LogoTile, Party, ProjectTitle, UniversityName } from './parts';
+import { derive, withAlpha } from './helpers';
 
 const PAD_X = 48;
 const CONTENT_W = 794 - PAD_X * 2;
-const CARD_SHADOW = '0 8px 24px rgba(16, 24, 40, 0.09), 0 1px 3px rgba(16, 24, 40, 0.06)';
 
 /** Soft rounded cards (project, course, submitted by, submitted to) on a tinted background. */
 export const ModernCards: React.FC<LayoutProps> = (p) => {
@@ -13,7 +13,9 @@ export const ModernCards: React.FC<LayoutProps> = (p) => {
   const card: React.CSSProperties = {
     background: palette.paper,
     borderRadius: 20,
-    boxShadow: CARD_SHADOW,
+    // html2canvas paints large box-shadows over the box itself, so elevation is a crisp lower edge instead.
+    border: `1px solid ${withAlpha(palette.ink, 0.08)}`,
+    borderBottom: `4px solid ${withAlpha(palette.ink, 0.12)}`,
     boxSizing: 'border-box',
     minWidth: 0,
   };
@@ -39,8 +41,8 @@ export const ModernCards: React.FC<LayoutProps> = (p) => {
     >
       {hasHeader && (
         <header style={{ display: 'flex', alignItems: 'center', gap: 22, minHeight: 0 }}>
-          <LogoTile p={p} maxSize={80} pad={12} radius={20} shadow={false} style={{ boxShadow: CARD_SHADOW }} />
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'flex-start', minWidth: 0 }}>
+          <LogoTile p={p} maxSize={80} pad={12} radius={20} style={{ border: `1px solid ${withAlpha(palette.ink, 0.08)}`, borderBottom: `4px solid ${withAlpha(palette.ink, 0.12)}` }} />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'flex-start', minWidth: 0 }}>
             {d.hasUni && <UniversityName p={p} color={palette.primary} size={25} width={d.hasLogo ? 540 : CONTENT_W} maxLines={3} charWidth={0.6} />}
             {d.hasDoc && (
               <div style={{ background: palette.primary, borderRadius: 14, padding: '6px 14px' }}>
@@ -120,9 +122,9 @@ export const ModernCards: React.FC<LayoutProps> = (p) => {
       )}
 
       {d.hasDate && (
-        <footer style={{ marginTop: 'auto' }}>
-          {p.options.dateBorder && <Hair color={palette.primary} opacity={0.5} thickness={2} style={{ marginBottom: 16 }} />}
-          <div style={{ ...card, borderRadius: 999, padding: '11px 24px', display: 'inline-flex', alignItems: 'center', gap: 16 }}>
+        <footer style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+          {p.options.dateBorder && <Hair color={palette.primary} opacity={0.5} thickness={2} style={{ marginBottom: 16, alignSelf: 'stretch' }} />}
+          <div style={{ ...card, borderRadius: 999, padding: '11px 24px', display: 'flex', alignItems: 'center', gap: 16 }}>
             <Label fonts={fonts} color={palette.primary}>
               Submitted
             </Label>

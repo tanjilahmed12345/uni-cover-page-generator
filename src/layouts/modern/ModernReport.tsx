@@ -1,7 +1,8 @@
 import React from 'react';
 import type { LayoutProps } from '../types';
 import type { FieldItem } from '../shared/party';
-import { Hair, Label, LogoTile, ProjectTitle, UniversityName, DocType, derive } from './parts';
+import { Hair, Label, LogoTile, ProjectTitle, UniversityName, DocType } from './parts';
+import { derive } from './helpers';
 
 const PAD_X = 56;
 const CONTENT_W = 794 - PAD_X * 2;

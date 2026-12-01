@@ -1,7 +1,8 @@
 import React from 'react';
 import type { LayoutProps } from '../types';
 import { fitFontSize } from '../shared/text';
-import { CourseBlock, DateBlock, DocType, Hair, LogoTile, Party, ProjectTitle, UniversityName, derive } from './parts';
+import { CourseBlock, DateBlock, DocType, Hair, LogoTile, Party, ProjectTitle, UniversityName } from './parts';
+import { derive } from './helpers';
 
 const PAD_X = 56;
 const CONTENT_W = 794 - PAD_X * 2;

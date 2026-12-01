@@ -1,7 +1,8 @@
 import React from 'react';
 import type { LayoutProps } from '../types';
 import { Field } from '../shared/fields';
-import { DocType, Hair, Label, LogoTile, ProjectTitle, UniversityName, derive } from './parts';
+import { DocType, Hair, Label, LogoTile, ProjectTitle, UniversityName } from './parts';
+import { derive } from './helpers';
 
 const PAD_X = 56;
 const RAIL_W = 36;

@@ -1,6 +1,7 @@
 import React from 'react';
 import type { LayoutProps } from '../types';
-import { CourseBlock, DateBlock, DocType, Hair, LogoTile, Party, ProjectTitle, UniversityName, derive } from './parts';
+import { CourseBlock, DateBlock, DocType, Hair, LogoTile, Party, ProjectTitle, UniversityName } from './parts';
+import { derive } from './helpers';
 
 const HERO_H = 505;
 const PAD_X = 56;

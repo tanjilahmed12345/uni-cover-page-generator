@@ -1,6 +1,7 @@
 import React from 'react';
 import type { LayoutProps } from '../types';
-import { CourseBlock, DateBlock, DocType, LogoTile, PAGE_H, PAGE_W, Party, ProjectTitle, UniversityName, derive } from './parts';
+import { CourseBlock, DateBlock, DocType, LogoTile, Party, ProjectTitle, UniversityName } from './parts';
+import { PAGE_H, PAGE_W, derive } from './helpers';
 
 const PAD_X = 56;
 /** Height of the diagonal edge at the left and right page borders. */

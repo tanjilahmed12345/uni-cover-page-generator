@@ -1,7 +1,8 @@
 import React from 'react';
 import type { LayoutProps } from '../types';
 import { Field } from '../shared/fields';
-import { Hair, Label, LogoTile, ProjectTitle, UniversityName, derive } from './parts';
+import { Hair, Label, LogoTile, ProjectTitle, UniversityName } from './parts';
+import { derive } from './helpers';
 
 const PAD = 48;
 const GAP = 16;
