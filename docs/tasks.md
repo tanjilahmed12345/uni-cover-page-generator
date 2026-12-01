@@ -22,6 +22,6 @@ The owner granted full autonomy on 2026-12-02: "add as much as possible cover pa
 - C05 DONE Layout pack D: Minimal, Thesis and Lab-report (about 10 layouts).
 - C07 DONE (html-to-image primary + html2canvas fallback; 43/44 layouts at antialias-level diff)
 - C08 DONE (also: academic grid cells vertical centring via display:grid alignContent:center; modern sidebar rings into one clipped data-allow-overflow wrapper) Shared sweep after packs merge: promote duplicated pack helpers (logoShows, Bengali-aware caps / safe letter-spacing, withAlpha, DiamondRule, starPath) into shared/; apply Bengali-safe letter-spacing to documentType/user text in ALL packs (letter-spacing breaks Bengali conjuncts); keep packs' behaviour identical (check:layouts + export compare).
-- C06 IN_REVIEW App UI polish: header/hero, responsive editor, mobile preview sheet, a11y, SEO meta, README.
+- C06 DONE App UI polish: header/hero, responsive editor, mobile preview sheet, a11y, SEO meta, README.
 
 - C09 PLANNED modern-corporate-report: export wraps the 52px Archivo title differently than the browser (check:export mean 8.05 vs ~1-2 elsewhere). Investigate the embedded Archivo face vs the page face and negative letter-spacing in foreignObject; fix so the export matches.
