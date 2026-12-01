@@ -141,6 +141,7 @@ export const ModernMesh: React.FC<LayoutProps> = (p) => {
               style={{
                 boxSizing: "border-box",
                 background: withAlpha(palette.paper, 0.94),
+              border: `1px solid ${withAlpha(palette.primary, 0.2)}`,
                 borderRadius: 28,
                 padding: `${PANEL_PAD}px ${PANEL_PAD + 4}px`,
                 display: "flex",
