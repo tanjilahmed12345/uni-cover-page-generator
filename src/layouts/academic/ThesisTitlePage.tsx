@@ -2,8 +2,8 @@ import React from 'react';
 import type { LayoutProps } from '../types';
 import { Logo } from '../shared/Logo';
 import { buildSubmittedBy, buildSubmittedTo } from '../shared/party';
-import { textStyle } from '../shared/text';
-import { caps, track, formatMonthYear, headingRoom } from './common';
+import { textStyle, trackingFor } from '../shared/text';
+import { caps, formatMonthYear, headingRoom } from './common';
 import { PAGE_W, logoShows } from '../shared/page';
 
 const PAD_X = 84;
@@ -117,7 +117,7 @@ export const ThesisTitlePage: React.FC<LayoutProps> = ({ data, visibility: v, pa
               style={{
                 margin: 0,
                 color: palette.primary,
-                ...track(data.universityName, '0.1em', true),
+                ...trackingFor(data.universityName, '0.1em', true),
                 ...textStyle(data.universityName, overrides.universityName, fonts, {
                   size: 21,
                   family: 'heading',

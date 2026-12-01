@@ -1,7 +1,8 @@
 import type React from 'react';
 import type { VisibilityState } from '@/types/cover-page';
 import type { FieldItem } from '../shared/party';
-import type { LogoProps, Palette } from '../types';
+import type { Palette } from '../types';
+import { trackingFor } from '../shared/text';
 
 /** Helpers private to the academic pack. */
 
@@ -107,7 +108,7 @@ export function headCellStyle(palette: Palette, extra?: React.CSSProperties): Re
 export function caps(palette: Palette, size = 12, spacing = '0.16em', text?: string): React.CSSProperties {
   return {
     fontSize: size,
-    ...track(text, spacing, true),
+    ...trackingFor(text, spacing, true),
     fontWeight: 600,
     color: palette.muted,
   };
@@ -125,18 +126,4 @@ export function columnShares(items: FieldItem[]): number[] {
   const weights = items.map((i) => (i.isName ? 1.9 : i.key === 'submittedById' ? 1.6 : i.key === 'submittedByProgram' ? 1.5 : 1));
   const total = weights.reduce((a, b) => a + b, 0) || 1;
   return weights.map((w) => (w / total) * 100);
-}
-
-const BENGALI = /[\u0980-\u09FF]/;
-
-/** True when the text contains Bengali letters. */
-export const hasBengali = (text?: string): boolean => !!text && BENGALI.test(text);
-
-/**
- * Letter-spacing (and optional uppercase) for user-typed text. Bengali conjuncts and vowel signs are
- * shaped as clusters, so tracking or case transforms must be switched off when Bengali is present.
- */
-export function track(text: string | undefined, spacing: string, upper = false): React.CSSProperties {
-  if (hasBengali(text)) return {};
-  return { letterSpacing: spacing, ...(upper ? { textTransform: 'uppercase' as const } : {}) };
 }

@@ -3,8 +3,8 @@ import type { LayoutProps } from '../types';
 import type { FieldItem } from '../shared/party';
 import { Logo } from '../shared/Logo';
 import { buildSubmittedBy, buildSubmittedTo } from '../shared/party';
-import { textStyle } from '../shared/text';
-import { caps, track, itemText } from './common';
+import { textStyle, trackingFor } from '../shared/text';
+import { caps, itemText } from './common';
 import { PAGE_W, logoShows } from '../shared/page';
 
 const PAD_X = 64;
@@ -89,7 +89,7 @@ export const MarginNotes: React.FC<LayoutProps> = ({ data, visibility: v, palett
                 style={{
                   margin: 0,
                   color: palette.ink,
-                  ...track(data.universityName, '-0.015em'),
+                  ...trackingFor(data.universityName, '-0.015em'),
                   ...textStyle(data.universityName, overrides.universityName, fonts, {
                     size: 30,
                     family: 'heading',
@@ -119,7 +119,7 @@ export const MarginNotes: React.FC<LayoutProps> = ({ data, visibility: v, palett
             style={{
               margin: 0,
               color: palette.ink,
-              ...track(data.projectTitle, '-0.02em'),
+              ...trackingFor(data.projectTitle, '-0.02em'),
               ...textStyle(data.projectTitle, overrides.projectTitle, fonts, {
                 size: 46,
                 family: 'heading',

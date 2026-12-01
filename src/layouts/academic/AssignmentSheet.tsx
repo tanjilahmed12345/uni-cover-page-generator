@@ -3,8 +3,8 @@ import type { LayoutProps } from '../types';
 import type { FieldItem } from '../shared/party';
 import { Logo } from '../shared/Logo';
 import { buildSubmittedBy, buildSubmittedTo } from '../shared/party';
-import { fitFontSize, textStyle } from '../shared/text';
-import { caps, track, labelOf } from './common';
+import { fitFontSize, textStyle, trackingFor } from '../shared/text';
+import { caps, labelOf } from './common';
 import { PAGE_W, logoShows } from '../shared/page';
 
 const PAD_X = 56;
@@ -129,7 +129,7 @@ export const AssignmentSheet: React.FC<LayoutProps> = ({ data, visibility: v, pa
               fontSize: typeSize,
               fontWeight: 600,
               lineHeight: 1.15,
-              ...track(data.documentType, '0.08em', true),
+              ...trackingFor(data.documentType, '0.08em', true),
               color: palette.primary,
               overflowWrap: 'anywhere',
               padding: '14px 0',

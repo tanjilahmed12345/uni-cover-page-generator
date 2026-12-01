@@ -3,8 +3,8 @@ import type { LayoutProps } from '../types';
 import type { FieldItem } from '../shared/party';
 import { Logo } from '../shared/Logo';
 import { buildSubmittedBy, buildSubmittedTo } from '../shared/party';
-import { textStyle } from '../shared/text';
-import { caps, track, itemText } from './common';
+import { textStyle, trackingFor } from '../shared/text';
+import { caps, itemText } from './common';
 import { logoShows } from '../shared/page';
 
 const FRAME_INSET = 30;
@@ -99,7 +99,7 @@ export const InkFrame: React.FC<LayoutProps> = ({ data, visibility: v, palette, 
               style={{
                 margin: '58px 0 0',
                 color: palette.primary,
-                ...track(data.projectTitle, '-0.01em'),
+                ...trackingFor(data.projectTitle, '-0.01em'),
                 ...textStyle(data.projectTitle, overrides.projectTitle, fonts, {
                   size: 48,
                   family: 'heading',

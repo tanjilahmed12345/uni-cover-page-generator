@@ -2,8 +2,8 @@ import React from 'react';
 import type { LayoutProps } from '../types';
 import { Logo } from '../shared/Logo';
 import { buildSubmittedBy, buildSubmittedTo } from '../shared/party';
-import { textStyle } from '../shared/text';
-import { caps, track, itemText } from './common';
+import { textStyle, trackingFor } from '../shared/text';
+import { caps, itemText } from './common';
 import { PAGE_W, logoShows } from '../shared/page';
 
 const PAD_X = 64;
@@ -56,7 +56,7 @@ export const SwissMono: React.FC<LayoutProps> = ({ data, visibility: v, palette,
                   style={{
                     margin: 0,
                     color: palette.ink,
-                    ...track(data.universityName, '-0.01em'),
+                    ...trackingFor(data.universityName, '-0.01em'),
                     ...textStyle(data.universityName, overrides.universityName, fonts, {
                       size: 16,
                       family: 'heading',
@@ -96,7 +96,7 @@ export const SwissMono: React.FC<LayoutProps> = ({ data, visibility: v, palette,
             style={{
               margin: 0,
               color: palette.primary,
-              ...track(data.projectTitle, '-0.035em'),
+              ...trackingFor(data.projectTitle, '-0.035em'),
               ...textStyle(data.projectTitle, overrides.projectTitle, fonts, {
                 size: 84,
                 family: 'heading',

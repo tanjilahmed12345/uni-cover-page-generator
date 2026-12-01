@@ -16,6 +16,34 @@ export const GENERIC_FAMILIES = {
   mono: "ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
 } as const;
 
+const BENGALI = /[\u0980-\u09FF]/;
+
+/** True when the text contains Bengali letters, digits or signs (Unicode block U+0980 to U+09FF). */
+export const hasBengali = (text?: string | null): boolean => !!text && BENGALI.test(text);
+
+/**
+ * Letter-spacing (and optional uppercase) for **user-entered** text. Bengali conjuncts and vowel signs
+ * are shaped as clusters, so tracking (positive or negative) and case transforms pull them apart or
+ * garble them; this returns `{}` when `text` contains any Bengali. Latin-only text gets the spacing as
+ * given, so English output is unchanged. Static English labels do not need it.
+ *
+ *   <h2 style={{ ...trackingFor(data.documentType, '0.2em', true) }}>{data.documentType}</h2>
+ */
+export function trackingFor(text: string | null | undefined, spacing: string, upper = false): React.CSSProperties {
+  if (hasBengali(text)) return {};
+  return { letterSpacing: spacing, ...(upper ? { textTransform: 'uppercase' as const } : {}) };
+}
+
+/**
+ * Drops `letterSpacing` and `textTransform` from a style object when `text` contains Bengali. For
+ * components that accept a caller-supplied `style` and render user text with it.
+ */
+export function bengaliSafe(text: string | null | undefined, style?: React.CSSProperties): React.CSSProperties | undefined {
+  if (!style || !hasBengali(text)) return style;
+  const { letterSpacing: _ls, textTransform: _tt, ...rest } = style;
+  return rest;
+}
+
 export interface FitOptions {
   /** Largest font size in px (before the user's size override is applied by `textStyle`). */
   maxSize: number;
@@ -97,6 +125,8 @@ export interface TextStyleOptions extends Omit<FitOptions, 'maxSize' | 'minSize'
 /**
  * Builds the inline style for a user-customisable text (university name, project title):
  * applies the size/family/style override, then clamps the size so the text fits its box.
+ * It never sets letter-spacing, text-transform or small-caps, so it is already Bengali-safe; add
+ * tracking on top with `trackingFor`.
  */
 export function textStyle(
   text: string,

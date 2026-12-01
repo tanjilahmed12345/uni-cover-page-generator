@@ -3,8 +3,8 @@ import type { LayoutProps } from '../types';
 import type { FieldItem } from '../shared/party';
 import { Logo } from '../shared/Logo';
 import { buildSubmittedBy, buildSubmittedTo } from '../shared/party';
-import { textStyle } from '../shared/text';
-import { caps, track, itemText, monogramOf } from './common';
+import { textStyle, trackingFor } from '../shared/text';
+import { caps, itemText, monogramOf } from './common';
 import { PAGE_W, logoShows } from '../shared/page';
 
 const PAD_X = 80;
@@ -98,7 +98,7 @@ export const Monogram: React.FC<LayoutProps> = ({ data, visibility: v, palette, 
                   fontFamily: fonts.heading,
                   fontSize: initialsSize(Array.from(initials).length),
                   fontWeight: 400,
-                  ...track(initials, '0.02em'),
+                  ...trackingFor(initials, '0.02em'),
                   lineHeight: 1,
                   paddingLeft: '0.02em',
                 }}
@@ -113,7 +113,7 @@ export const Monogram: React.FC<LayoutProps> = ({ data, visibility: v, palette, 
             style={{
               margin: 0,
               color: palette.primary,
-              ...track(data.universityName, '0.01em'),
+              ...trackingFor(data.universityName, '0.01em'),
               ...textStyle(data.universityName, overrides.universityName, fonts, {
                 size: 30,
                 family: 'heading',
