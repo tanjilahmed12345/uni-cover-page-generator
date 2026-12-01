@@ -1,6 +1,7 @@
 import React from 'react';
 import type { CoverPageData, VisibilityState } from '@/types/cover-page';
-import type { FontOverride, FontPair, LogoProps } from '../types';
+import { contrastRatio } from '@/lib/color';
+import type { FontOverride, FontPair, LogoProps, Palette } from '../types';
 import { FieldList } from '../shared/fields';
 import { buildSubmittedBy, buildSubmittedTo } from '../shared/party';
 
@@ -146,4 +147,9 @@ export function headCw(fonts: FontPair, override?: FontOverride, upper = false):
   const family = fonts.heading.split(',')[0].replace(/['"]/g, '').trim();
   const base = GLYPH_WIDTH[family] ?? 0.6;
   return base + (upper && !UNCHANGED_BY_CASE.has(family) ? 0.1 : 0);
+}
+
+/** Text colour (ink or paper) that reads better on ; used on accent fills, which are not contrast-checked. */
+export function readableOn(bg: string, palette: Palette): string {
+  return contrastRatio(palette.ink, bg) >= contrastRatio(palette.paper, bg) ? palette.ink : palette.paper;
 }

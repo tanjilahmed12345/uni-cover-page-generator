@@ -76,7 +76,7 @@ export const Ribbon: React.FC<LayoutProps> = ({ data, visibility: v, palette, fo
                 weight: 800,
                 width: TEXT_W,
                 maxLines: 5,
-                maxHeight: 170,
+                maxHeight: 150,
                 lineHeight: 1.25,
                 charWidth: headCw(fonts, overrides.projectTitle),
               }),

@@ -5,6 +5,10 @@ import { Polygon } from '../creative/Polygon';
 import { Blueprint } from '../creative/Blueprint';
 import { Circuit } from '../creative/Circuit';
 import { Ribbon } from '../creative/Ribbon';
+import { Halftone } from '../creative/Halftone';
+import { ArchSun } from '../creative/ArchSun';
+import { Botanical } from '../creative/Botanical';
+import { Brutalist } from '../creative/Brutalist';
 
 /** Creative pack: geometric and illustrative covers built from inline SVG. */
 export const creativeLayouts: CoverLayout[] = [
@@ -22,7 +26,7 @@ export const creativeLayouts: CoverLayout[] = [
     id: 'creative-circles',
     name: 'Circles',
     category: 'Creative',
-    description: 'Bauhaus-style overlapping circles in the corner with the title set across them.',
+    description: 'Bauhaus-style overlapping circles in the corner with the title set beside them.',
     tags: ['circles', 'bauhaus', 'geometric', 'bold'],
     defaultPaletteId: 'creative-sunset-plum',
     defaultFontPairId: 'creative-syne-inter',
@@ -68,5 +72,45 @@ export const creativeLayouts: CoverLayout[] = [
     defaultPaletteId: 'creative-sunset-plum',
     defaultFontPairId: 'creative-syne-inter',
     Component: Ribbon,
+  },
+  {
+    id: 'creative-halftone',
+    name: 'Halftone',
+    category: 'Creative',
+    description: 'Halftone dots fading from the corner under a bold condensed display title.',
+    tags: ['halftone', 'dots', 'condensed', 'poster', 'bold'],
+    defaultPaletteId: 'creative-sunset-plum',
+    defaultFontPairId: 'creative-bebas-karla',
+    Component: Halftone,
+  },
+  {
+    id: 'creative-arch-sun',
+    name: 'Arch & Sun',
+    category: 'Creative',
+    description: 'Retro-modern concentric arch behind the logo with a warm palette.',
+    tags: ['arch', 'sun', 'retro', 'warm', 'centered'],
+    defaultPaletteId: 'creative-retro-mustard-teal',
+    defaultFontPairId: 'creative-fraunces-karla',
+    Component: ArchSun,
+  },
+  {
+    id: 'creative-botanical',
+    name: 'Botanical',
+    category: 'Creative',
+    description: 'Line-art leaf branches frame the corners around an elegant serif layout, for life sciences.',
+    tags: ['botanical', 'leaves', 'nature', 'serif', 'elegant'],
+    defaultPaletteId: 'creative-forest-sage',
+    defaultFontPairId: 'creative-fraunces-karla',
+    Component: Botanical,
+  },
+  {
+    id: 'creative-brutalist',
+    name: 'Brutalist',
+    category: 'Creative',
+    description: 'Thick rules, oversized and outlined type and asymmetric blocks with one loud accent.',
+    tags: ['brutalist', 'bold', 'outlined', 'blocks', 'black'],
+    defaultPaletteId: 'creative-black-yellow',
+    defaultFontPairId: 'creative-bebas-karla',
+    Component: Brutalist,
   },
 ];
