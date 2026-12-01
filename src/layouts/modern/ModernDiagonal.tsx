@@ -31,7 +31,7 @@ export const ModernDiagonal: React.FC<LayoutProps> = (p) => {
           top: 0,
           left: PAD_X,
           width: PAGE_W - PAD_X * 2,
-          height: 440,
+          height: 456,
           boxSizing: 'border-box',
           paddingTop: 52,
           display: 'flex',

@@ -3,6 +3,10 @@ import { ModernGrid } from '../modern/ModernGrid';
 import { ModernSidebar } from '../modern/ModernSidebar';
 import { ModernHero } from '../modern/ModernHero';
 import { ModernDiagonal } from '../modern/ModernDiagonal';
+import { ModernCards } from '../modern/ModernCards';
+import { ModernBigNumber } from '../modern/ModernBigNumber';
+import { ModernSwiss } from '../modern/ModernSwiss';
+import { ModernBand } from '../modern/ModernBand';
 
 /** Modern pack. Add layouts here (and their components under src/layouts/modern/). */
 export const modernLayouts: CoverLayout[] = [
@@ -45,5 +49,45 @@ export const modernLayouts: CoverLayout[] = [
     defaultPaletteId: 'modern-teal-coral',
     defaultFontPairId: 'modern-archivo-manrope',
     Component: ModernDiagonal,
+  },
+  {
+    id: 'modern-card-stack',
+    name: 'Card Stack',
+    category: 'Modern',
+    description: 'Soft rounded cards for project, course and each party on a tinted background, with the logo in the header.',
+    tags: ['cards', 'soft', 'shadow', 'dashboard', 'rounded'],
+    defaultPaletteId: 'modern-purple-mint',
+    defaultFontPairId: 'modern-jakarta',
+    Component: ModernCards,
+  },
+  {
+    id: 'modern-big-number',
+    name: 'Big Number',
+    category: 'Modern',
+    description: 'An oversized faint course code as a typographic hero behind the title, with crisp three-column details.',
+    tags: ['typographic', 'course-code', 'oversized', 'bold', 'editorial'],
+    defaultPaletteId: 'modern-indigo-amber',
+    defaultFontPairId: 'modern-urbanist-jakarta',
+    Component: ModernBigNumber,
+  },
+  {
+    id: 'modern-swiss-grid',
+    name: 'Swiss Grid',
+    category: 'Modern',
+    description: 'Strict 12-column grid with thin rules, small uppercase labels and an asymmetric, whitespace-rich layout.',
+    tags: ['swiss', 'grid', 'rules', 'minimal', 'asymmetric', 'editorial'],
+    defaultPaletteId: 'modern-teal-coral',
+    defaultFontPairId: 'modern-archivo-manrope',
+    Component: ModernSwiss,
+  },
+  {
+    id: 'modern-bottom-band',
+    name: 'Bottom Band',
+    category: 'Modern',
+    description: 'Title and course up top; a solid footer band holds submitted by, submitted to and the date.',
+    tags: ['band', 'footer', 'bold', 'two-tone', 'corporate'],
+    defaultPaletteId: 'modern-electric-graphite',
+    defaultFontPairId: 'modern-jakarta',
+    Component: ModernBand,
   },
 ];

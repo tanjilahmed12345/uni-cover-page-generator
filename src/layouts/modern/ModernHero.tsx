@@ -97,7 +97,7 @@ export const ModernHero: React.FC<LayoutProps> = (p) => {
                 }}
               >
                 {cols.map((c) => (
-                  <Party key={c.key} fonts={fonts} title={c.title} items={c.items} colors={colors} nameSize={18} rowSize={14.5} />
+                  <Party key={c.key} fonts={fonts} title={c.title} items={c.items} colors={colors} nameSize={19} rowSize={15} />
                 ))}
               </div>
             </div>
