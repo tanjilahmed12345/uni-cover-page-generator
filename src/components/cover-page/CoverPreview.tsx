@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import { Maximize, Minus, Plus, Shuffle } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Maximize, Minus, Plus, Shuffle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { CoverCanvas, type CoverCanvasProps } from '@/layouts/CoverCanvas';
@@ -11,6 +11,11 @@ interface CoverPreviewProps {
   /** Compact layout (phones and tablets): always fit the whole page, no zoom controls. */
   compact?: boolean;
   onShuffle?: () => void;
+  /** Previous / Next layout controls. Hidden when both handlers are omitted. */
+  onPrevLayout?: () => void;
+  onNextLayout?: () => void;
+  /** 1-based position of the current layout in the list the arrows step through. */
+  layoutPosition?: { index: number; total: number };
 }
 
 const STAGE_PADDING = 24;
@@ -38,7 +43,14 @@ function useElementSize<T extends HTMLElement>() {
  * Live preview: the selected layout at native A4 size on a "desk", scaled with a CSS transform.
  * "Fit" shows the whole page in the available space; "100%" shows it at native size (scrollable).
  */
-const CoverPreview: React.FC<CoverPreviewProps> = ({ canvasProps, compact = false, onShuffle }) => {
+const CoverPreview: React.FC<CoverPreviewProps> = ({
+  canvasProps,
+  compact = false,
+  onShuffle,
+  onPrevLayout,
+  onNextLayout,
+  layoutPosition,
+}) => {
   const [zoom, setZoom] = useState<'fit' | number>('fit');
   const { ref, size } = useElementSize<HTMLDivElement>();
 
@@ -53,15 +65,55 @@ const CoverPreview: React.FC<CoverPreviewProps> = ({ canvasProps, compact = fals
 
   return (
     <section aria-label="Cover page preview" className="flex h-full min-h-0 flex-col">
+      <p className="sr-only" role="status" aria-live="polite">
+        {layoutPosition ? `Layout ${layoutPosition.index} of ${layoutPosition.total}: ${canvasProps.layout.name}` : ''}
+      </p>
       <div className="flex h-12 shrink-0 items-center justify-between gap-2 px-3 sm:px-4">
         <div className="min-w-0">
           <h2 className="truncate text-sm font-bold text-foreground">Live preview</h2>
           <p className="truncate text-xs text-muted-foreground">
             {canvasProps.layout.name} &middot; A4
+            {layoutPosition && ` \u00b7 ${layoutPosition.index} of ${layoutPosition.total}`}
           </p>
         </div>
 
         <div className="flex items-center gap-1.5">
+          {onPrevLayout && onNextLayout && (
+            <div role="group" aria-label="Change layout" className="flex items-center gap-0.5 rounded-lg border bg-card p-0.5 shadow-soft">
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 sm:h-7 sm:w-7"
+                    aria-label="Previous layout"
+                    aria-keyshortcuts="["
+                    onClick={onPrevLayout}
+                  >
+                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Previous layout ( [ )</TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 sm:h-7 sm:w-7"
+                    aria-label="Next layout"
+                    aria-keyshortcuts="]"
+                    onClick={onNextLayout}
+                  >
+                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Next layout ( ] )</TooltipContent>
+              </Tooltip>
+            </div>
+          )}
           {onShuffle && compact && (
             <Button type="button" variant="outline" size="sm" onClick={onShuffle}>
               <Shuffle className="h-4 w-4" aria-hidden="true" />

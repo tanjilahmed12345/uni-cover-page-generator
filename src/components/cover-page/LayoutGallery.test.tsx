@@ -1,13 +1,17 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { afterEach } from 'vitest';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { FAVOURITES_KEY } from '@/hooks/useFavouriteLayouts';
 import LayoutGallery from './LayoutGallery';
 import { layouts } from '@/layouts/registry';
 import { getFontPair } from '@/layouts/fonts';
 import { getPalette } from '@/layouts/palettes';
 import { DEFAULT_COVER_DATA, DEFAULT_OVERRIDES, DEFAULT_VISIBILITY } from '@/constants/cover-page';
 
-function setup(layoutId = layouts[0].id, isLayoutDefault = true) {
+afterEach(() => localStorage.clear());
+
+function setup(layoutId = layouts[0].id, isLayoutDefault = true, extra: { onVisibleIdsChange?: (ids: string[]) => void } = {}) {
   const handlers = {
     onSelectLayout: vi.fn(),
     onSelectPalette: vi.fn(),
@@ -25,6 +29,7 @@ function setup(layoutId = layouts[0].id, isLayoutDefault = true) {
       fonts={getFontPair('garamond-inter')!}
       isLayoutDefault={isLayoutDefault}
       {...handlers}
+      {...extra}
     />,
   );
   return handlers;
@@ -47,11 +52,11 @@ describe('LayoutGallery', () => {
 
   it('filters by category and by search, with an empty state', () => {
     setup();
-    fireEvent.click(screen.getByRole('button', { name: 'Modern' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Modern\s*\d+$/ }));
     expect(screen.queryByRole('button', { name: /Classic Centered/ })).toBeNull();
     expect(screen.getByRole('button', { name: /Modern Grid/ })).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'All' }));
+    fireEvent.click(screen.getByRole('button', { name: /^All\s*\d+$/ }));
     fireEvent.change(screen.getByRole('searchbox', { name: /search layouts/i }), { target: { value: 'hairline' } });
     expect(screen.getByRole('button', { name: /Minimal Left/ })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Modern Grid/ })).toBeNull();
@@ -78,5 +83,59 @@ describe('LayoutGallery', () => {
   it('disables "Reset to layout default" when already at the default', () => {
     setup(layouts[0].id, true);
     expect((screen.getByRole('button', { name: /reset to layout default/i }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('shows the total layout count in the header', () => {
+    setup();
+    expect(screen.getByText(`${layouts.length} layouts in total`)).toBeTruthy();
+  });
+
+  it('puts every category chip in one non-wrapping scroll row with counts and a Favourites chip', () => {
+    setup();
+    const row = screen.getByRole('group', { name: /filter layouts by category/i });
+    expect(row.className).toContain('overflow-x-auto');
+    expect(row.className).toContain('flex-nowrap');
+    const all = within(row).getByRole('button', { name: new RegExp(`^All\\s*${layouts.length}$`) });
+    expect(all.getAttribute('aria-pressed')).toBe('true');
+    const modernCount = layouts.filter((l) => l.category === 'Modern').length;
+    expect(within(row).getByRole('button', { name: new RegExp(`^Modern\\s*${modernCount}$`) })).toBeTruthy();
+    expect(within(row).getByRole('button', { name: /^Favourites\s*0$/ })).toBeTruthy();
+  });
+
+  it('favourites a layout, persists it, counts it and filters by it', () => {
+    setup();
+    const card = screen.getByRole('button', { name: `${layouts[2].name}, ${layouts[2].category} layout` }).parentElement!;
+    const heart = within(card).getByRole('button', { name: 'Favourite' });
+    expect(heart.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(heart);
+    expect(within(card).getByRole('button', { name: 'Favourite' }).getAttribute('aria-pressed')).toBe('true');
+    expect(JSON.parse(localStorage.getItem(FAVOURITES_KEY)!)).toEqual([layouts[2].id]);
+
+    fireEvent.click(screen.getByRole('button', { name: /^Favourites\s*1$/ }));
+    expect(screen.getAllByRole('button', { name: /layout$/ })).toHaveLength(1);
+    expect(screen.getByRole('button', { name: `${layouts[2].name}, ${layouts[2].category} layout` })).toBeTruthy();
+
+    // Un-favouriting from the filtered list empties it and shows the hint.
+    fireEvent.click(screen.getByRole('button', { name: 'Favourite' }));
+    expect(screen.getByText(/no favourites yet/i)).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem(FAVOURITES_KEY)!)).toEqual([]);
+  });
+
+  it('restores favourites from localStorage and survives corrupt data', () => {
+    localStorage.setItem(FAVOURITES_KEY, JSON.stringify([layouts[0].id, layouts[1].id]));
+    setup();
+    expect(screen.getByRole('button', { name: /^Favourites\s*2$/ })).toBeTruthy();
+    cleanup();
+    localStorage.setItem(FAVOURITES_KEY, '{not json');
+    setup();
+    expect(screen.getByRole('button', { name: /^Favourites\s*0$/ })).toBeTruthy();
+  });
+
+  it('reports the listed ids so Previous / Next can follow the filter', () => {
+    const onVisibleIdsChange = vi.fn();
+    setup(layouts[0].id, true, { onVisibleIdsChange });
+    expect(onVisibleIdsChange).toHaveBeenLastCalledWith(layouts.map((l) => l.id));
+    fireEvent.click(screen.getByRole('button', { name: /^Modern\s*\d+$/ }));
+    expect(onVisibleIdsChange).toHaveBeenLastCalledWith(layouts.filter((l) => l.category === 'Modern').map((l) => l.id));
   });
 });

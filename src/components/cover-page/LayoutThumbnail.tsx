@@ -1,5 +1,5 @@
-import React from 'react';
-import { Check } from 'lucide-react';
+import React, { useId } from 'react';
+import { Check, Heart } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { CoverPageData, VisibilityState } from '@/types/cover-page';
 import type { CoverLayout, FontOverride, LayoutOptions } from '@/layouts/types';
@@ -18,6 +18,9 @@ interface LayoutThumbnailProps {
   options: LayoutOptions;
   selected: boolean;
   onSelect: (id: string) => void;
+  /** Whether the layout is a favourite. The heart toggle is shown only when `onToggleFavourite` is given. */
+  favourite?: boolean;
+  onToggleFavourite?: (id: string) => void;
   /** `compact` is the sidebar strip (tooltip with the description); `large` is the browse dialog card. */
   variant?: 'compact' | 'large';
 }
@@ -46,8 +49,11 @@ const LayoutThumbnail: React.FC<LayoutThumbnailProps> = ({
   options,
   selected,
   onSelect,
+  favourite = false,
+  onToggleFavourite,
   variant = 'compact',
 }) => {
+  const nameId = useId();
   const { ref, seen } = useInView<HTMLSpanElement>();
   const palette = getPalette(layout.defaultPaletteId) ?? palettes[0];
   const fonts = getFontPair(layout.defaultFontPairId) ?? fontPairs[0];
@@ -79,17 +85,19 @@ const LayoutThumbnail: React.FC<LayoutThumbnailProps> = ({
         {seen ? (
           <ScaledCanvas canvasProps={{ layout, data, visibility, palette, fonts, overrides, options }} />
         ) : (
-          <span className="block w-full animate-pulse bg-muted" style={{ aspectRatio: '794 / 1123' }} />
+          <ThumbnailPlaceholder />
         )}
         {isNew && <NewBadge className="absolute left-1.5 top-1.5" />}
         {selected && (
-          <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-foreground shadow">
+          <span className="absolute bottom-1.5 right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-foreground shadow">
             <Check className="h-3 w-3" aria-hidden="true" />
           </span>
         )}
       </span>
       <span className="min-w-0 px-0.5">
-        <span className={cn('block truncate font-semibold text-foreground', large ? 'text-sm' : 'text-xs')}>{layout.name}</span>
+        <span id={nameId} className={cn('block truncate font-semibold text-foreground', large ? 'text-sm' : 'text-xs')}>
+          {layout.name}
+        </span>
         {large ? (
           <>
             <span className="block text-xs font-semibold text-primary">{layout.category}</span>
@@ -103,8 +111,9 @@ const LayoutThumbnail: React.FC<LayoutThumbnailProps> = ({
   );
 
   // Large cards already show the description; the compact strip gets it on hover and keyboard focus.
-  if (large) return button;
-  return (
+  const selectControl = large ? (
+    button
+  ) : (
     <Tooltip>
       <TooltipTrigger asChild>{button}</TooltipTrigger>
       <TooltipContent side="left" className="max-w-[16rem]">
@@ -116,6 +125,46 @@ const LayoutThumbnail: React.FC<LayoutThumbnailProps> = ({
       </TooltipContent>
     </Tooltip>
   );
+
+  if (!onToggleFavourite) return selectControl;
+
+  // The heart is a sibling of the select button (buttons cannot nest). Its accessible name is
+  // "Favourite" and the layout name is announced as its description.
+  return (
+    <div className="relative">
+      {selectControl}
+      <button
+        type="button"
+        aria-label="Favourite"
+        aria-describedby={nameId}
+        aria-pressed={favourite}
+        title={favourite ? 'Remove from favourites' : 'Add to favourites'}
+        data-favourite={favourite ? 'true' : 'false'}
+        onClick={() => onToggleFavourite(layout.id)}
+        className={cn(
+          'absolute flex items-center justify-center rounded-full bg-background/90 text-muted-foreground shadow ring-1 ring-border transition-colors',
+          'hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          favourite && 'text-rose-500 hover:text-rose-600',
+          large ? 'right-3.5 top-3.5 h-7 w-7' : 'right-2.5 top-2.5 h-6 w-6',
+        )}
+      >
+        <Heart className={cn('h-3.5 w-3.5', favourite && 'fill-current')} aria-hidden="true" />
+      </button>
+    </div>
+  );
 };
+
+/** Cheap stand-in (same aspect ratio as the page) shown until the thumbnail nears the viewport. */
+const ThumbnailPlaceholder: React.FC = () => (
+  <span
+    data-testid="thumbnail-placeholder"
+    className="flex w-full animate-pulse flex-col items-center gap-1.5 bg-muted/70 px-[14%] pt-[18%] motion-reduce:animate-none"
+    style={{ aspectRatio: '794 / 1123' }}
+  >
+    <span className="h-1.5 w-3/5 rounded-full bg-muted-foreground/15" />
+    <span className="h-1.5 w-4/5 rounded-full bg-muted-foreground/10" />
+    <span className="mt-[18%] h-1.5 w-2/5 rounded-full bg-muted-foreground/10" />
+  </span>
+);
 
 export default React.memo(LayoutThumbnail);

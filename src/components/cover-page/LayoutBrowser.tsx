@@ -1,14 +1,16 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Search, Shuffle } from 'lucide-react';
+import { Heart, Search, Shuffle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { CoverPageData, VisibilityState } from '@/types/cover-page';
-import type { FontOverride, LayoutCategory, LayoutOptions } from '@/layouts/types';
-import { LAYOUT_CATEGORIES, layouts, searchLayouts } from '@/layouts/registry';
+import type { FontOverride, LayoutOptions } from '@/layouts/types';
+import { LAYOUT_CATEGORIES, layouts } from '@/layouts/registry';
+import { useFavouriteLayouts } from '@/hooks/useFavouriteLayouts';
 import LayoutThumbnail from './LayoutThumbnail';
+import { filterLayouts, type LayoutFilter } from './layoutFilter';
 
 interface LayoutBrowserProps {
   open: boolean;
@@ -24,7 +26,7 @@ interface LayoutBrowserProps {
   returnFocusRef?: React.RefObject<HTMLElement | null>;
 }
 
-type Category = LayoutCategory | 'All';
+type Category = LayoutFilter;
 
 /**
  * "Browse all layouts" dialog: large live thumbnails, category tabs with counts and search.
@@ -47,13 +49,15 @@ const LayoutBrowser: React.FC<LayoutBrowserProps> = ({
   const contentRef = useRef<HTMLDivElement>(null);
 
   const categories = useMemo(() => LAYOUT_CATEGORIES.filter((c) => layouts.some((l) => l.category === c)), []);
+  const { favouriteIds, isFavourite, toggleFavourite } = useFavouriteLayouts();
+  const filters = useMemo<Category[]>(() => ['All', 'Favourites', ...categories], [categories]);
   // Counts follow the search box, so a tab never promises layouts the query would hide.
   const counts = useMemo(() => {
-    const result: Record<string, number> = { All: searchLayouts(query, 'All').length };
-    for (const c of categories) result[c] = searchLayouts(query, c).length;
+    const result: Record<string, number> = {};
+    for (const f of filters) result[f] = filterLayouts(query, f, favouriteIds).length;
     return result;
-  }, [query, categories]);
-  const results = useMemo(() => searchLayouts(query, category), [query, category]);
+  }, [query, filters, favouriteIds]);
+  const results = useMemo(() => filterLayouts(query, category, favouriteIds), [query, category, favouriteIds]);
 
   const choose = (id: string) => {
     onSelectLayout(id);
@@ -120,8 +124,9 @@ const LayoutBrowser: React.FC<LayoutBrowserProps> = ({
 
             <div>
               <TabsList className="app-scroll h-auto w-full flex-nowrap justify-start gap-1 overflow-x-auto bg-secondary p-1">
-                {(['All', ...categories] as const).map((c) => (
+                {filters.map((c) => (
                   <TabsTrigger key={c} value={c} className="shrink-0 gap-1.5 px-3 py-1.5">
+                    {c === 'Favourites' && <Heart className="h-3.5 w-3.5" aria-hidden="true" />}
                     {c}
                     <span className="rounded-full bg-background/70 px-1.5 text-[11px] font-semibold tabular-nums text-muted-foreground">
                       {counts[c]}
@@ -154,13 +159,24 @@ const LayoutBrowser: React.FC<LayoutBrowserProps> = ({
                     options={options}
                     selected={layout.id === layoutId}
                     onSelect={choose}
+                    favourite={isFavourite(layout.id)}
+                    onToggleFavourite={toggleFavourite}
                   />
                 ))}
               </div>
             ) : (
               <div className="mx-auto mt-10 max-w-sm rounded-xl border border-dashed bg-card p-8 text-center text-sm text-muted-foreground">
-                <p className="font-semibold text-foreground">No layouts match &ldquo;{query}&rdquo;.</p>
-                <p className="mt-1">Try a different word, or clear the search.</p>
+                {category === 'Favourites' && !query.trim() ? (
+                  <>
+                    <p className="font-semibold text-foreground">No favourites yet.</p>
+                    <p className="mt-1">Tap the heart on any layout to save it here.</p>
+                  </>
+                ) : (
+                  <>
+                    <p className="font-semibold text-foreground">No layouts match &ldquo;{query}&rdquo;.</p>
+                    <p className="mt-1">Try a different word, or clear the search.</p>
+                  </>
+                )}
                 <Button
                   type="button"
                   variant="outline"

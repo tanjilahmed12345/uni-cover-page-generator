@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
  * True once the element has been near the viewport (sticky: stays true afterwards). Falls back to
  * true where IntersectionObserver is unavailable.
  */
-export function useInView<T extends HTMLElement>(rootMargin = '200px') {
+export function useInView<T extends HTMLElement>(rootMargin = '300px') {
   const ref = useRef<T>(null);
   const [seen, setSeen] = useState(() => typeof IntersectionObserver === 'undefined');
 

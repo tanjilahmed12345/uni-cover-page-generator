@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useCoverData } from '@/hooks/useCoverData';
 import { useLayoutState } from '@/hooks/useLayoutState';
@@ -11,6 +11,7 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { pickSurprise } from '@/lib/surprise';
 import { formatCoverDate } from '@/lib/coverDate';
 import { getLayout } from '@/layouts/registry';
+import { navigationList, stepLayoutId } from './cover-page/layoutFilter';
 import { getPalette } from '@/layouts/palettes';
 import { DEFAULT_COVER_DATA, DEFAULT_VISIBILITY } from '@/constants/cover-page';
 import type { VisibilityState } from '@/types/cover-page';
@@ -115,6 +116,36 @@ const CoverPage: React.FC = () => {
     toast.success(`${getLayout(pick.layoutId)?.name ?? 'Layout'} in ${getPalette(pick.paletteId)?.name ?? 'a new'} colours.`);
   };
 
+  // The gallery reports what it currently lists; Previous / Next step through that order.
+  const [visibleIds, setVisibleIds] = useState<string[]>([]);
+  const navList = useMemo(() => navigationList(visibleIds, layoutState.layoutId), [visibleIds, layoutState.layoutId]);
+  const layoutPosition = useMemo(
+    () => ({ index: Math.max(0, navList.indexOf(layoutState.layoutId)) + 1, total: navList.length }),
+    [navList, layoutState.layoutId],
+  );
+  const { selectLayout } = layoutState;
+  const stepLayout = useCallback(
+    (direction: 1 | -1) => {
+      const next = stepLayoutId(navList, layoutState.layoutId, direction);
+      if (next) selectLayout(next);
+    },
+    [navList, layoutState.layoutId, selectLayout],
+  );
+
+  // "[" and "]" switch layout unless the user is typing, a dialog is open or a modifier is held.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.key !== '[' && e.key !== ']') || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+      const target = e.target instanceof HTMLElement ? e.target : null;
+      if (target?.closest('input, textarea, select, [contenteditable="true"], [role="dialog"]')) return;
+      if (browserOpen) return;
+      e.preventDefault();
+      stepLayout(e.key === ']' ? 1 : -1);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [stepLayout, browserOpen]);
+
   const layoutOptions = useMemo(() => ({ dateBorder: showSubmissionDateBorder }), [showSubmissionDateBorder]);
 
   const download = (className?: string) => (
@@ -160,6 +191,7 @@ const CoverPage: React.FC = () => {
       onResetToLayoutDefault={layoutState.resetToLayoutDefault}
       onBrowse={openBrowser}
       onShuffle={handleShuffle}
+      onVisibleIdsChange={setVisibleIds}
     />
   );
 
@@ -189,7 +221,14 @@ const CoverPage: React.FC = () => {
               <AppFooter className="mt-6 space-y-0.5 pb-2" />
             </>
           }
-          preview={<CoverPreview canvasProps={canvasProps} compact onShuffle={handleShuffle} />}
+          preview={<CoverPreview
+              canvasProps={canvasProps}
+              compact
+              onShuffle={handleShuffle}
+              onPrevLayout={() => stepLayout(-1)}
+              onNextLayout={() => stepLayout(1)}
+              layoutPosition={layoutPosition}
+            />}
           layouts={gallery}
           download={download('flex-1')}
         />
@@ -228,7 +267,12 @@ const CoverPage: React.FC = () => {
         )}
 
         <div className="min-h-0 min-w-0 pt-1">
-          <CoverPreview canvasProps={canvasProps} />
+          <CoverPreview
+            canvasProps={canvasProps}
+            onPrevLayout={() => stepLayout(-1)}
+            onNextLayout={() => stepLayout(1)}
+            layoutPosition={layoutPosition}
+          />
         </div>
 
         {isWide && (

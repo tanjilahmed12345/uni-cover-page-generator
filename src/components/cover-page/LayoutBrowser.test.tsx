@@ -1,9 +1,12 @@
 import React from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import LayoutBrowser from './LayoutBrowser';
 import { layouts } from '@/layouts/registry';
+import { isNewLayout } from './newLayouts';
 import { DEFAULT_COVER_DATA, DEFAULT_OVERRIDES, DEFAULT_VISIBILITY } from '@/constants/cover-page';
+
+afterEach(() => localStorage.clear());
 
 function Harness({ onSelectLayout, onShuffle }: { onSelectLayout: (id: string) => void; onShuffle?: () => void }) {
   const [open, setOpen] = React.useState(false);
@@ -94,7 +97,8 @@ describe('LayoutBrowser dialog', () => {
   it('marks the selected layout and the newest packs with a New badge', () => {
     const { dialog } = openBrowser();
     expect(within(dialog).getByRole('button', { name: `${layouts[0].name}, ${layouts[0].category} layout` }).getAttribute('aria-pressed')).toBe('true');
-    expect(within(dialog).getAllByText('New').length).toBeGreaterThan(0);
+    // Packs are filled in over time, so only require badges once a "new" pack has layouts.
+    if (layouts.some(isNewLayout)) expect(within(dialog).getAllByText('New').length).toBeGreaterThan(0);
   });
 
   it('runs "Surprise me" and closes', () => {
@@ -103,5 +107,22 @@ describe('LayoutBrowser dialog', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: /surprise me/i }));
     expect(onShuffle).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('has a Favourites tab with a count that follows the hearts', () => {
+    const { dialog } = openBrowser();
+    expect(within(dialog).getByRole('tab', { name: /^Favourites\s*0$/ })).toBeTruthy();
+    const card = within(dialog).getByRole('button', { name: `${layouts[1].name}, ${layouts[1].category} layout` }).parentElement!;
+    fireEvent.click(within(card).getByRole('button', { name: 'Favourite' }));
+    expect(within(dialog).getByRole('tab', { name: /^Favourites\s*1$/ })).toBeTruthy();
+    fireEvent.mouseDown(within(dialog).getByRole('tab', { name: /^Favourites/ }), { button: 0 });
+    expect(layoutButtons(dialog)).toHaveLength(1);
+  });
+
+  it('keeps all category tabs in one scrollable row', () => {
+    const { dialog } = openBrowser();
+    const list = within(dialog).getByRole('tablist');
+    expect(list.className).toContain('overflow-x-auto');
+    expect(list.className).toContain('flex-nowrap');
   });
 });

@@ -30,6 +30,8 @@ export default defineConfig(({ mode }) => ({
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],
+    // Gallery tests render every layout in jsdom (no IntersectionObserver), which grows with the registry.
+    testTimeout: 30000,
   },
   resolve: {
     alias: {

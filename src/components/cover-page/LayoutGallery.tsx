@@ -1,15 +1,18 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { LayoutGrid, Search, Shuffle } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import type { CoverPageData, VisibilityState } from '@/types/cover-page';
-import type { FontOverride, FontPair, LayoutCategory, LayoutOptions, Palette } from '@/layouts/types';
-import { LAYOUT_CATEGORIES, layouts, searchLayouts } from '@/layouts/registry';
+import type { FontOverride, FontPair, LayoutOptions, Palette } from '@/layouts/types';
+import { LAYOUT_CATEGORIES, layouts } from '@/layouts/registry';
+import { useFavouriteLayouts } from '@/hooks/useFavouriteLayouts';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import LayoutThumbnail from './LayoutThumbnail';
 import ThemePicker from './ThemePicker';
+import CategoryChips from './CategoryChips';
+import { filterLayouts, type LayoutFilter } from './layoutFilter';
 
 interface LayoutGalleryProps {
   data: CoverPageData;
@@ -28,6 +31,8 @@ interface LayoutGalleryProps {
   onBrowse?: () => void;
   /** Picks a random layout and palette. The button is hidden when omitted. */
   onShuffle?: () => void;
+  /** Called with the ids currently listed (after search, category and favourites), in display order. */
+  onVisibleIdsChange?: (ids: string[]) => void;
 }
 
 const LayoutGallery: React.FC<LayoutGalleryProps> = ({
@@ -45,8 +50,9 @@ const LayoutGallery: React.FC<LayoutGalleryProps> = ({
   onResetToLayoutDefault,
   onBrowse,
   onShuffle,
+  onVisibleIdsChange,
 }) => {
-  const [category, setCategory] = useState<LayoutCategory | 'All'>('All');
+  const [category, setCategory] = useState<LayoutFilter>('All');
   const [query, setQuery] = useState('');
 
   // Every thumbnail renders a whole cover, so update them 250 ms after the user stops changing things.
@@ -60,7 +66,19 @@ const LayoutGallery: React.FC<LayoutGalleryProps> = ({
     () => LAYOUT_CATEGORIES.filter((c) => layouts.some((l) => l.category === c)),
     [],
   );
-  const results = useMemo(() => searchLayouts(query, category), [query, category]);
+  const { favouriteIds, isFavourite, toggleFavourite } = useFavouriteLayouts();
+  const filters = useMemo<LayoutFilter[]>(() => ['All', 'Favourites', ...categories], [categories]);
+  // Counts follow the search box, so a chip never promises layouts the query would hide.
+  const counts = useMemo(() => {
+    const result: Record<string, number> = {};
+    for (const f of filters) result[f] = filterLayouts(query, f, favouriteIds).length;
+    return result;
+  }, [filters, query, favouriteIds]);
+  const results = useMemo(() => filterLayouts(query, category, favouriteIds), [query, category, favouriteIds]);
+
+  useEffect(() => {
+    onVisibleIdsChange?.(results.map((l) => l.id));
+  }, [results, onVisibleIdsChange]);
   const current = layouts.find((l) => l.id === layoutId);
 
   return (
@@ -71,7 +89,7 @@ const LayoutGallery: React.FC<LayoutGalleryProps> = ({
             <LayoutGrid className="h-4 w-4 text-primary" aria-hidden="true" />
             Layouts
           </h2>
-          <span className="text-xs text-muted-foreground">{layouts.length} total</span>
+          <span className="text-xs text-muted-foreground">{layouts.length} layouts in total</span>
         </div>
 
         {(onBrowse || onShuffle) && (
@@ -108,21 +126,7 @@ const LayoutGallery: React.FC<LayoutGalleryProps> = ({
             />
           </div>
 
-          <div role="group" aria-label="Filter layouts by category" className="flex flex-wrap gap-1.5">
-            {(['All', ...categories] as const).map((c) => (
-              <Button
-                key={c}
-                type="button"
-                size="sm"
-                variant={category === c ? 'default' : 'outline'}
-                className="h-7 rounded-full px-3 text-xs"
-                aria-pressed={category === c}
-                onClick={() => setCategory(c)}
-              >
-                {c}
-              </Button>
-            ))}
-          </div>
+          <CategoryChips filters={filters} active={category} counts={counts} onChange={setCategory} />
 
           <p className="text-xs text-muted-foreground" role="status" aria-live="polite">
             {results.length === 0
@@ -145,12 +149,18 @@ const LayoutGallery: React.FC<LayoutGalleryProps> = ({
                   options={options}
                   selected={layout.id === layoutId}
                   onSelect={onSelectLayout}
+                  favourite={isFavourite(layout.id)}
+                  onToggleFavourite={toggleFavourite}
                 />
               ))}
             </div>
           ) : (
             <div className="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">
-              <p>Nothing found for &ldquo;{query}&rdquo;.</p>
+              {category === 'Favourites' && !query.trim() ? (
+                <p>No favourites yet. Tap the heart on a layout to save it here.</p>
+              ) : (
+                <p>Nothing found for &ldquo;{query}&rdquo;.</p>
+              )}
               <Button
                 type="button"
                 variant="link"

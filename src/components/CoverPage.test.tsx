@@ -87,3 +87,52 @@ describe('CoverPage on desktop', () => {
     expect(screen.getByRole('button', { name: 'Show University name on the cover' }).getAttribute('aria-pressed')).toBe('true');
   });
 });
+
+describe('CoverPage previous / next layout', () => {
+  const currentPressed = () =>
+    screen
+      .getAllByRole('button', { pressed: true })
+      .map((b) => b.getAttribute('data-layout-id'))
+      .find(Boolean);
+
+  it('steps through the registry order with the arrow buttons and wraps around', () => {
+    mockViewport(true);
+    renderPage();
+    expect(currentPressed()).toBe(layouts[0].id);
+    fireEvent.click(screen.getByRole('button', { name: 'Next layout' }));
+    expect(currentPressed()).toBe(layouts[1].id);
+    fireEvent.click(screen.getByRole('button', { name: 'Previous layout' }));
+    expect(currentPressed()).toBe(layouts[0].id);
+    fireEvent.click(screen.getByRole('button', { name: 'Previous layout' }));
+    expect(currentPressed()).toBe(layouts[layouts.length - 1].id);
+    expect(screen.getAllByText(new RegExp(`${layouts.length} of ${layouts.length}`)).length).toBeGreaterThan(0);
+  });
+
+  it('follows the gallery filter', () => {
+    mockViewport(true);
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: /^Modern\s*\d+$/ }));
+    const modern = layouts.filter((l) => l.category === 'Modern');
+    // The selected layout (Classic) is not in the Modern list, so the first press falls back to the registry order.
+    fireEvent.click(screen.getByRole('button', { name: 'Next layout' }));
+    fireEvent.click(screen.getByRole('button', { name: `${modern[0].name}, Modern layout` }));
+    expect(currentPressed()).toBe(modern[0].id);
+    fireEvent.click(screen.getByRole('button', { name: 'Next layout' }));
+    expect(currentPressed()).toBe(modern[1].id);
+  });
+
+  it('switches layout with the [ and ] keys, but not while typing', () => {
+    mockViewport(true);
+    renderPage();
+    fireEvent.keyDown(document.body, { key: ']' });
+    expect(currentPressed()).toBe(layouts[1].id);
+    fireEvent.keyDown(document.body, { key: '[' });
+    expect(currentPressed()).toBe(layouts[0].id);
+
+    const input = screen.getByLabelText('University name');
+    fireEvent.keyDown(input, { key: ']' });
+    expect(currentPressed()).toBe(layouts[0].id);
+    fireEvent.keyDown(document.body, { key: ']', ctrlKey: true });
+    expect(currentPressed()).toBe(layouts[0].id);
+  });
+});
