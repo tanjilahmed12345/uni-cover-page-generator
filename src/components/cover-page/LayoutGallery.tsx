@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { LayoutGrid, Search, Shuffle } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -76,6 +76,19 @@ const LayoutGallery: React.FC<LayoutGalleryProps> = ({
   }, [filters, query, favouriteIds]);
   const results = useMemo(() => filterLayouts(query, category, favouriteIds), [query, category, favouriteIds]);
 
+  // Keep the selected thumbnail visible when the layout changes from elsewhere (arrows, shortcuts).
+  const gridRef = useRef<HTMLDivElement>(null);
+  const firstRun = useRef(true);
+  useEffect(() => {
+    if (firstRun.current) {
+      firstRun.current = false;
+      return;
+    }
+    const cards = gridRef.current?.querySelectorAll<HTMLElement>('[data-layout-id]');
+    const el = cards && Array.from(cards).find((c) => c.dataset.layoutId === layoutId);
+    el?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }, [layoutId]);
+
   useEffect(() => {
     onVisibleIdsChange?.(results.map((l) => l.id));
   }, [results, onVisibleIdsChange]);
@@ -136,6 +149,7 @@ const LayoutGallery: React.FC<LayoutGalleryProps> = ({
 
           {results.length > 0 ? (
             <div
+              ref={gridRef}
               className="app-scroll grid max-h-[24rem] gap-1 overflow-y-auto pr-1 lg:max-h-[22rem]"
               style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(84px, 1fr))' }}
             >

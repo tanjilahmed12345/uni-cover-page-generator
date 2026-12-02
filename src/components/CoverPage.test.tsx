@@ -4,6 +4,9 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { layouts } from '@/layouts/registry';
 import CoverPage from './CoverPage';
+import { neverIntersecting } from '@/test/neverIntersecting';
+
+neverIntersecting();
 
 function mockViewport(matches: boolean) {
   window.matchMedia = vi.fn().mockImplementation((query: string) => ({
@@ -134,5 +137,21 @@ describe('CoverPage previous / next layout', () => {
     expect(currentPressed()).toBe(layouts[0].id);
     fireEvent.keyDown(document.body, { key: ']', ctrlKey: true });
     expect(currentPressed()).toBe(layouts[0].id);
+
+    // Key repeat, IME composition and rich-text / textbox targets are ignored too.
+    fireEvent.keyDown(document.body, { key: ']', repeat: true });
+    fireEvent.keyDown(document.body, { key: ']', isComposing: true });
+    expect(currentPressed()).toBe(layouts[0].id);
+    const editable = document.createElement('div');
+    editable.setAttribute('contenteditable', '');
+    document.body.appendChild(editable);
+    fireEvent.keyDown(editable, { key: ']' });
+    const textbox = document.createElement('div');
+    textbox.setAttribute('role', 'textbox');
+    document.body.appendChild(textbox);
+    fireEvent.keyDown(textbox, { key: ']' });
+    expect(currentPressed()).toBe(layouts[0].id);
+    editable.remove();
+    textbox.remove();
   });
 });

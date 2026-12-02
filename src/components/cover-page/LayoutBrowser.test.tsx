@@ -5,6 +5,11 @@ import LayoutBrowser from './LayoutBrowser';
 import { layouts } from '@/layouts/registry';
 import { isNewLayout } from './newLayouts';
 import { DEFAULT_COVER_DATA, DEFAULT_OVERRIDES, DEFAULT_VISIBILITY } from '@/constants/cover-page';
+import { neverIntersecting } from '@/test/neverIntersecting';
+
+neverIntersecting();
+
+const HEART = /^(Add|Remove) .+ (to|from) favourites$/;
 
 afterEach(() => localStorage.clear());
 
@@ -55,16 +60,16 @@ describe('LayoutBrowser dialog', () => {
     fireEvent.mouseDown(within(dialog).getByRole('tab', { name: /^Modern/ }), { button: 0 });
     const modern = layouts.filter((l) => l.category === 'Modern');
     expect(layoutButtons(dialog)).toHaveLength(modern.length);
-    expect(within(dialog).queryByRole('button', { name: /Classic Centered/ })).toBeNull();
-    expect(within(dialog).getByRole('button', { name: new RegExp(modern[0].name) })).toBeTruthy();
+    expect(within(dialog).queryByRole('button', { name: /^Classic Centered, / })).toBeNull();
+    expect(within(dialog).getByRole('button', { name: new RegExp(`^${modern[0].name}, `) })).toBeTruthy();
   });
 
   it('filters by search, updates the tab counts and shows an empty state', () => {
     const { dialog } = openBrowser();
     const search = within(dialog).getByRole('searchbox', { name: /search all layouts/i });
     fireEvent.change(search, { target: { value: 'hairline' } });
-    expect(within(dialog).getByRole('button', { name: /Minimal Left/ })).toBeTruthy();
-    expect(within(dialog).queryByRole('button', { name: /Modern Grid/ })).toBeNull();
+    expect(within(dialog).getByRole('button', { name: /^Minimal Left, / })).toBeTruthy();
+    expect(within(dialog).queryByRole('button', { name: /^Modern Grid, / })).toBeNull();
     expect(within(dialog).getByRole('tab', { name: /^Modern\s*0$/ })).toBeTruthy();
 
     fireEvent.change(search, { target: { value: 'qqqq' } });
@@ -113,7 +118,7 @@ describe('LayoutBrowser dialog', () => {
     const { dialog } = openBrowser();
     expect(within(dialog).getByRole('tab', { name: /^Favourites\s*0$/ })).toBeTruthy();
     const card = within(dialog).getByRole('button', { name: `${layouts[1].name}, ${layouts[1].category} layout` }).parentElement!;
-    fireEvent.click(within(card).getByRole('button', { name: 'Favourite' }));
+    fireEvent.click(within(card).getByRole('button', { name: HEART }));
     expect(within(dialog).getByRole('tab', { name: /^Favourites\s*1$/ })).toBeTruthy();
     fireEvent.mouseDown(within(dialog).getByRole('tab', { name: /^Favourites/ }), { button: 0 });
     expect(layoutButtons(dialog)).toHaveLength(1);

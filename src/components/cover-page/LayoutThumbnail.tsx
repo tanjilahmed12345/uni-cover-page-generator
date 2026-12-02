@@ -1,4 +1,4 @@
-import React, { useId } from 'react';
+import React from 'react';
 import { Check, Heart } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { CoverPageData, VisibilityState } from '@/types/cover-page';
@@ -53,7 +53,6 @@ const LayoutThumbnail: React.FC<LayoutThumbnailProps> = ({
   onToggleFavourite,
   variant = 'compact',
 }) => {
-  const nameId = useId();
   const { ref, seen } = useInView<HTMLSpanElement>();
   const palette = getPalette(layout.defaultPaletteId) ?? palettes[0];
   const fonts = getFontPair(layout.defaultFontPairId) ?? fontPairs[0];
@@ -95,9 +94,7 @@ const LayoutThumbnail: React.FC<LayoutThumbnailProps> = ({
         )}
       </span>
       <span className="min-w-0 px-0.5">
-        <span id={nameId} className={cn('block truncate font-semibold text-foreground', large ? 'text-sm' : 'text-xs')}>
-          {layout.name}
-        </span>
+        <span className={cn('block truncate font-semibold text-foreground', large ? 'text-sm' : 'text-xs')}>{layout.name}</span>
         {large ? (
           <>
             <span className="block text-xs font-semibold text-primary">{layout.category}</span>
@@ -128,15 +125,13 @@ const LayoutThumbnail: React.FC<LayoutThumbnailProps> = ({
 
   if (!onToggleFavourite) return selectControl;
 
-  // The heart is a sibling of the select button (buttons cannot nest). Its accessible name is
-  // "Favourite" and the layout name is announced as its description.
+  // The heart is a sibling of the select button (buttons cannot nest).
   return (
     <div className="relative">
       {selectControl}
       <button
         type="button"
-        aria-label="Favourite"
-        aria-describedby={nameId}
+        aria-label={favourite ? `Remove ${layout.name} from favourites` : `Add ${layout.name} to favourites`}
         aria-pressed={favourite}
         title={favourite ? 'Remove from favourites' : 'Add to favourites'}
         data-favourite={favourite ? 'true' : 'false'}

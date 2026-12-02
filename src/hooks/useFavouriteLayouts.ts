@@ -6,9 +6,13 @@ const EMPTY: readonly string[] = Object.freeze([]);
 const listeners = new Set<() => void>();
 // Used when localStorage is unavailable (privacy mode): favourites then last until the page closes.
 let memoryRaw: string | null = null;
+// Set once a write fails: from then on the in-memory value is the source of truth, because
+// localStorage would return the stale pre-failure value.
+let storageFailed = false;
 let cache: { raw: string | null; ids: readonly string[] } = { raw: null, ids: EMPTY };
 
 function readRaw(): string | null {
+  if (storageFailed) return memoryRaw;
   try {
     return localStorage.getItem(FAVOURITES_KEY);
   } catch {
@@ -51,8 +55,10 @@ function write(ids: readonly string[]) {
   memoryRaw = raw;
   try {
     localStorage.setItem(FAVOURITES_KEY, raw);
+    storageFailed = false;
   } catch {
-    // Storage blocked or full: the in-memory copy above still serves this session.
+    // Storage blocked or full: the in-memory copy above now serves this session.
+    storageFailed = true;
   }
   listeners.forEach((l) => l());
 }

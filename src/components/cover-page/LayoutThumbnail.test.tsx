@@ -81,17 +81,15 @@ describe('LayoutThumbnail lazy rendering', () => {
 describe('LayoutThumbnail favourites', () => {
   it('has no heart unless a toggle handler is given', () => {
     renderThumb();
-    expect(screen.queryByRole('button', { name: 'Favourite' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /favourites$/ })).toBeNull();
   });
 
   it('renders an aria-pressed heart that toggles without selecting the layout', () => {
     const onSelect = vi.fn();
     const onToggleFavourite = vi.fn();
     const { rerender } = renderThumb({ onSelect, onToggleFavourite, favourite: false });
-    const heart = screen.getByRole('button', { name: 'Favourite' });
+    const heart = screen.getByRole('button', { name: `Add ${layout.name} to favourites` });
     expect(heart.getAttribute('aria-pressed')).toBe('false');
-    // The layout name is announced as the description.
-    expect(document.getElementById(heart.getAttribute('aria-describedby')!)?.textContent).toBe(layout.name);
 
     fireEvent.click(heart);
     expect(onToggleFavourite).toHaveBeenCalledWith(layout.id);
@@ -112,7 +110,7 @@ describe('LayoutThumbnail favourites', () => {
         />
       </TooltipProvider>,
     );
-    expect(screen.getByRole('button', { name: 'Favourite' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: `Remove ${layout.name} from favourites` }).getAttribute('aria-pressed')).toBe('true');
   });
 });
 

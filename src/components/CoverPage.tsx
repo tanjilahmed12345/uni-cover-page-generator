@@ -136,8 +136,16 @@ const CoverPage: React.FC = () => {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.key !== '[' && e.key !== ']') || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+      // Holding the key down or composing text (IME) must not flip through layouts.
+      if (e.repeat || e.isComposing) return;
       const target = e.target instanceof HTMLElement ? e.target : null;
-      if (target?.closest('input, textarea, select, [contenteditable="true"], [role="dialog"]')) return;
+      if (
+        target?.closest(
+          'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="combobox"], [role="dialog"]',
+        )
+      ) {
+        return;
+      }
       if (browserOpen) return;
       e.preventDefault();
       stepLayout(e.key === ']' ? 1 : -1);
