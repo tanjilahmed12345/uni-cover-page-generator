@@ -70,7 +70,7 @@ describe('CoverPage on desktop', () => {
     expect(screen.getByRole('region', { name: /cover page preview/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /browse all layouts/i })).toBeTruthy();
     expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('University Cover Page Generator');
-    expect(screen.getByText('44 layouts')).toBeTruthy();
+    expect(screen.getByText(`${layouts.length} layouts`)).toBeTruthy();
   });
 
   it('hides and shows a field with the eye toggle and loads sample data', () => {
