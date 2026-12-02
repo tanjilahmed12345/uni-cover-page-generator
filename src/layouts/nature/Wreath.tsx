@@ -3,6 +3,7 @@ import type { LayoutProps, Palette } from '../types';
 import { Logo } from '../shared/Logo';
 import { PAGE_W, layoutBits } from '../shared/page';
 import { mix } from '../shared/color';
+import { buildSubmittedBy, buildSubmittedTo } from '../shared/party';
 import { Art, Course, DateLine, DocType, LeafRule, Parties, ProjectTitle, UniName } from './parts';
 import { leafPath, petalPath, r1 } from './geo';
 
@@ -105,6 +106,7 @@ const Garland: React.FC<{ palette: Palette }> = ({ palette }) => {
 export const Wreath: React.FC<LayoutProps> = (p) => {
   const { visibility: v, palette, logo } = p;
   const { showLogo } = layoutBits(v, logo);
+  const hasFooter = v.submissionDate || buildSubmittedBy(p.data, v).length + buildSubmittedTo(p.data, v).length > 0;
 
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%' }}>
@@ -150,7 +152,7 @@ export const Wreath: React.FC<LayoutProps> = (p) => {
         </main>
 
         <footer style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
-          <LeafRule line={palette.accent} leaf={palette.secondary} width={260} />
+          {hasFooter && <LeafRule line={palette.accent} leaf={palette.secondary} width={260} />}
           <Parties
             p={p}
             gap={0}

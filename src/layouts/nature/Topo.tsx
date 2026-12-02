@@ -69,6 +69,8 @@ export const Topo: React.FC<LayoutProps> = (p) => {
   const { showLogo } = layoutBits(v, logo);
   const minor = withAlpha(palette.secondary, 0.5);
   const major = withAlpha(palette.primary, 0.55);
+  /** Label plate: a near-opaque paper backing so contour lines never strike through the text. */
+  const plate: React.CSSProperties = { background: withAlpha(palette.paper, 0.92), padding: 14, margin: -14, borderRadius: 6 };
   const hasParties = buildSubmittedBy(p.data, v).length + buildSubmittedTo(p.data, v).length > 0;
 
   return (
@@ -95,13 +97,13 @@ export const Topo: React.FC<LayoutProps> = (p) => {
           alignItems: 'stretch',
         }}
       >
-        <header style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 14, width: 470 }}>
+        <header style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 14, width: 470, ...plate }}>
           {showLogo && <Logo logo={logo} visible={v.logo} maxSize={LOGO_MAX} />}
           <UniName p={p} width={470} size={34} align="left" />
           <DocType p={p} variant="rules" align="left" maxWidth={470} />
         </header>
 
-        <main style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 16, minHeight: 0 }}>
+        <main style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 16, minHeight: 0, alignSelf: 'flex-start', ...plate }}>
           <ProjectTitle p={p} width={CONTENT_W - 60} size={34} align="left" maxHeight={200} />
           <Course p={p} align="left" />
         </main>
@@ -117,7 +119,7 @@ export const Topo: React.FC<LayoutProps> = (p) => {
             </div>
           )}
           {v.submissionDate && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignSelf: 'flex-start', ...plate, margin: 0, padding: '8px 0 6px' }}>
               <ScaleBar a={palette.primary} b={palette.paper} />
               <DateLine p={p} align="left" ruleWidth={CONTENT_W} />
             </div>
