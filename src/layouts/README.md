@@ -11,7 +11,7 @@ Orchestrator-owned, do **not** edit in a pack task:
 `registry.ts`, `types.ts`, `shared/*`, `palettes.ts`, `fonts.ts`, `googleFonts.ts`, `palettes/core.ts`,
 `fontpairs/core.ts`, `index.html`, `vite.config.ts`.
 
-A pack coder touches **only** these files (replace `<pack>` with `classic`, `modern`, `creative`,
+A pack coder touches **only** these files (replace `<pack>` with any pack name: `classic`, `modern`, `creative`, `elegant`, `bold`, `geometric`, `editorial`, `nature`, `tech`, `heritage`, `retro`, `corporate`, `playful`, `science`,
 `minimal` or `academic`):
 
 | File | Purpose |

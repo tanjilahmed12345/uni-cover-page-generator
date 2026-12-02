@@ -7,16 +7,49 @@ import { modernLayouts } from './packs/modern';
 import { creativeLayouts } from './packs/creative';
 import { minimalLayouts } from './packs/minimal';
 import { academicLayouts } from './packs/academic';
+import { elegantLayouts } from './packs/elegant';
+import { boldLayouts } from './packs/bold';
+import { geometricLayouts } from './packs/geometric';
+import { editorialLayouts } from './packs/editorial';
+import { natureLayouts } from './packs/nature';
+import { techLayouts } from './packs/tech';
+import { heritageLayouts } from './packs/heritage';
+import { retroLayouts } from './packs/retro';
+import { corporateLayouts } from './packs/corporate';
+import { playfulLayouts } from './packs/playful';
+import { scienceLayouts } from './packs/science';
 import { classicPalettes } from './palettes/classic';
 import { modernPalettes } from './palettes/modern';
 import { creativePalettes } from './palettes/creative';
 import { minimalPalettes } from './palettes/minimal';
 import { academicPalettes } from './palettes/academic';
+import { elegantPalettes } from './palettes/elegant';
+import { boldPalettes } from './palettes/bold';
+import { geometricPalettes } from './palettes/geometric';
+import { editorialPalettes } from './palettes/editorial';
+import { naturePalettes } from './palettes/nature';
+import { techPalettes } from './palettes/tech';
+import { heritagePalettes } from './palettes/heritage';
+import { retroPalettes } from './palettes/retro';
+import { corporatePalettes } from './palettes/corporate';
+import { playfulPalettes } from './palettes/playful';
+import { sciencePalettes } from './palettes/science';
 import { classicPairs } from './fontpairs/classic';
 import { modernPairs } from './fontpairs/modern';
 import { creativePairs } from './fontpairs/creative';
 import { minimalPairs } from './fontpairs/minimal';
 import { academicPairs } from './fontpairs/academic';
+import { elegantPairs } from './fontpairs/elegant';
+import { boldPairs } from './fontpairs/bold';
+import { geometricPairs } from './fontpairs/geometric';
+import { editorialPairs } from './fontpairs/editorial';
+import { naturePairs } from './fontpairs/nature';
+import { techPairs } from './fontpairs/tech';
+import { heritagePairs } from './fontpairs/heritage';
+import { retroPairs } from './fontpairs/retro';
+import { corporatePairs } from './fontpairs/corporate';
+import { playfulPairs } from './fontpairs/playful';
+import { sciencePairs } from './fontpairs/science';
 
 const packs = {
   classic: { layouts: classicLayouts, palettes: classicPalettes, pairs: classicPairs },
@@ -24,6 +57,17 @@ const packs = {
   creative: { layouts: creativeLayouts, palettes: creativePalettes, pairs: creativePairs },
   minimal: { layouts: minimalLayouts, palettes: minimalPalettes, pairs: minimalPairs },
   academic: { layouts: academicLayouts, palettes: academicPalettes, pairs: academicPairs },
+  elegant: { layouts: elegantLayouts, palettes: elegantPalettes, pairs: elegantPairs },
+  bold: { layouts: boldLayouts, palettes: boldPalettes, pairs: boldPairs },
+  geometric: { layouts: geometricLayouts, palettes: geometricPalettes, pairs: geometricPairs },
+  editorial: { layouts: editorialLayouts, palettes: editorialPalettes, pairs: editorialPairs },
+  nature: { layouts: natureLayouts, palettes: naturePalettes, pairs: naturePairs },
+  tech: { layouts: techLayouts, palettes: techPalettes, pairs: techPairs },
+  heritage: { layouts: heritageLayouts, palettes: heritagePalettes, pairs: heritagePairs },
+  retro: { layouts: retroLayouts, palettes: retroPalettes, pairs: retroPairs },
+  corporate: { layouts: corporateLayouts, palettes: corporatePalettes, pairs: corporatePairs },
+  playful: { layouts: playfulLayouts, palettes: playfulPalettes, pairs: playfulPairs },
+  science: { layouts: scienceLayouts, palettes: sciencePalettes, pairs: sciencePairs },
 } as const;
 
 function duplicates(ids: string[]): string[] {

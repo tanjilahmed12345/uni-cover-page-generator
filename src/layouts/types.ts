@@ -1,7 +1,23 @@
 import type React from 'react';
 import type { CoverPageData, VisibilityState } from '@/types/cover-page';
 
-export type LayoutCategory = 'Classic' | 'Modern' | 'Creative' | 'Minimal' | 'Academic';
+export type LayoutCategory =
+  | 'Classic'
+  | 'Modern'
+  | 'Creative'
+  | 'Minimal'
+  | 'Academic'
+  | 'Elegant'
+  | 'Bold'
+  | 'Geometric'
+  | 'Editorial'
+  | 'Nature'
+  | 'Tech'
+  | 'Heritage'
+  | 'Retro'
+  | 'Corporate'
+  | 'Playful'
+  | 'Science';
 
 /** All colours are 6-digit hex strings so html2canvas and inline styles render them reliably. */
 export interface Palette {

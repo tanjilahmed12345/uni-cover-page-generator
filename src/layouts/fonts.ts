@@ -5,6 +5,17 @@ import { modernPairs, googleFamilies as modernFamilies } from './fontpairs/moder
 import { creativePairs, googleFamilies as creativeFamilies } from './fontpairs/creative';
 import { minimalPairs, googleFamilies as minimalFamilies } from './fontpairs/minimal';
 import { academicPairs, googleFamilies as academicFamilies } from './fontpairs/academic';
+import { elegantPairs, googleFamilies as elegantFamilies } from './fontpairs/elegant';
+import { boldPairs, googleFamilies as boldFamilies } from './fontpairs/bold';
+import { geometricPairs, googleFamilies as geometricFamilies } from './fontpairs/geometric';
+import { editorialPairs, googleFamilies as editorialFamilies } from './fontpairs/editorial';
+import { naturePairs, googleFamilies as natureFamilies } from './fontpairs/nature';
+import { techPairs, googleFamilies as techFamilies } from './fontpairs/tech';
+import { heritagePairs, googleFamilies as heritageFamilies } from './fontpairs/heritage';
+import { retroPairs, googleFamilies as retroFamilies } from './fontpairs/retro';
+import { corporatePairs, googleFamilies as corporateFamilies } from './fontpairs/corporate';
+import { playfulPairs, googleFamilies as playfulFamilies } from './fontpairs/playful';
+import { sciencePairs, googleFamilies as scienceFamilies } from './fontpairs/science';
 import { buildGoogleFontsHrefs, mergeFamilySpecs } from './googleFonts';
 
 /**
@@ -18,6 +29,17 @@ export const fontPairs: FontPair[] = [
   ...creativePairs,
   ...minimalPairs,
   ...academicPairs,
+  ...elegantPairs,
+  ...boldPairs,
+  ...geometricPairs,
+  ...editorialPairs,
+  ...naturePairs,
+  ...techPairs,
+  ...heritagePairs,
+  ...retroPairs,
+  ...corporatePairs,
+  ...playfulPairs,
+  ...sciencePairs,
 ];
 
 /** Every requested Google Fonts family, merged and deduped across packs. */
@@ -28,6 +50,17 @@ export const googleFamilies: string[] = mergeFamilySpecs([
   ...creativeFamilies,
   ...minimalFamilies,
   ...academicFamilies,
+  ...elegantFamilies,
+  ...boldFamilies,
+  ...geometricFamilies,
+  ...editorialFamilies,
+  ...natureFamilies,
+  ...techFamilies,
+  ...heritageFamilies,
+  ...retroFamilies,
+  ...corporateFamilies,
+  ...playfulFamilies,
+  ...scienceFamilies,
 ]);
 
 /** The stylesheet URL(s) injected into index.html at build/dev time (one unless it gets too long). */
