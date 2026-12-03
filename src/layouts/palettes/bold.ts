@@ -1,4 +1,73 @@
 import type { Palette } from '../types';
 
-/** Bold pack palettes (ids prefixed 'bold-'). */
-export const boldPalettes: Palette[] = [];
+/**
+ * Bold pack palettes (ids prefixed 'bold-').
+ * Every palette keeps ink/paper, muted/paper, primary/paper, onPrimary/primary and ink/paperAlt >= 4.5:1.
+ */
+export const boldPalettes: Palette[] = [
+  {
+    id: 'bold-signal-red',
+    name: 'Signal Red',
+    primary: '#c4122f',
+    secondary: '#141414',
+    accent: '#ffc20e',
+    ink: '#141414',
+    muted: '#4d4a47',
+    paper: '#faf8f3',
+    paperAlt: '#ece7dd',
+    onPrimary: '#ffffff',
+    isDark: false,
+  },
+  {
+    id: 'bold-cobalt-yellow',
+    name: 'Cobalt & Yellow',
+    primary: '#1c3ad0',
+    secondary: '#ff5a36',
+    accent: '#ffd23f',
+    ink: '#0f1230',
+    muted: '#464b69',
+    paper: '#f8f7f1',
+    paperAlt: '#e2e6f8',
+    onPrimary: '#ffffff',
+    isDark: false,
+  },
+  {
+    id: 'bold-ink-orange',
+    name: 'Ink & Orange',
+    primary: '#17181c',
+    secondary: '#ff6a13',
+    accent: '#ff7a1f',
+    ink: '#17181c',
+    muted: '#53504a',
+    paper: '#f7f3ea',
+    paperAlt: '#e9e3d5',
+    onPrimary: '#f7f3ea',
+    isDark: false,
+  },
+  {
+    id: 'bold-forest-lime',
+    name: 'Forest & Lime',
+    primary: '#0b4a3a',
+    secondary: '#1f9d78',
+    accent: '#c6f432',
+    ink: '#0f1f1a',
+    muted: '#475a52',
+    paper: '#f6f8ee',
+    paperAlt: '#e0ead0',
+    onPrimary: '#f6f8ee',
+    isDark: false,
+  },
+  {
+    id: 'bold-night-pink',
+    name: 'Night Pink',
+    primary: '#ff5c93',
+    secondary: '#7c5cff',
+    accent: '#ffe14d',
+    ink: '#f5f2f8',
+    muted: '#b9b4c8',
+    paper: '#14141c',
+    paperAlt: '#222230',
+    onPrimary: '#14141c',
+    isDark: true,
+  },
+];
