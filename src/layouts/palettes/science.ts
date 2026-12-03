@@ -1,4 +1,73 @@
 import type { Palette } from '../types';
 
-/** Science pack palettes (ids prefixed 'science-'). */
-export const sciencePalettes: Palette[] = [];
+/**
+ * Science pack palettes (ids prefixed 'science-').
+ * Every palette keeps ink/paper, muted/paper, primary/paper, onPrimary/primary and ink/paperAlt >= 4.5:1.
+ */
+export const sciencePalettes: Palette[] = [
+  {
+    id: 'science-lab-blue',
+    name: 'Lab Blue',
+    primary: '#17508a',
+    secondary: '#3f8fc4',
+    accent: '#e8a33d',
+    ink: '#14212e',
+    muted: '#465768',
+    paper: '#f7fafc',
+    paperAlt: '#e1ecf5',
+    onPrimary: '#f7fafc',
+    isDark: false,
+  },
+  {
+    id: 'science-chem-green',
+    name: 'Chemistry Green',
+    primary: '#17604a',
+    secondary: '#4da587',
+    accent: '#e0a92e',
+    ink: '#112620',
+    muted: '#42574d',
+    paper: '#f5faf6',
+    paperAlt: '#dcece3',
+    onPrimary: '#f5faf6',
+    isDark: false,
+  },
+  {
+    id: 'science-bio-violet',
+    name: 'Bio Violet',
+    primary: '#5b2a86',
+    secondary: '#9a63c8',
+    accent: '#1fa896',
+    ink: '#231530',
+    muted: '#58476a',
+    paper: '#faf7fc',
+    paperAlt: '#ebe0f4',
+    onPrimary: '#faf7fc',
+    isDark: false,
+  },
+  {
+    id: 'science-deep-space',
+    name: 'Deep Space',
+    primary: '#b4cfff',
+    secondary: '#6b8fd6',
+    accent: '#f2c14e',
+    ink: '#eef2fb',
+    muted: '#aab6d3',
+    paper: '#0f1730',
+    paperAlt: '#1b2754',
+    onPrimary: '#0f1730',
+    isDark: true,
+  },
+  {
+    id: 'science-chalk-night',
+    name: 'Chalkboard',
+    primary: '#f3e7a9',
+    secondary: '#8fd0b0',
+    accent: '#f2907c',
+    ink: '#f1f3ea',
+    muted: '#bccabf',
+    paper: '#1d3830',
+    paperAlt: '#294a40',
+    onPrimary: '#1d3830',
+    isDark: true,
+  },
+];
