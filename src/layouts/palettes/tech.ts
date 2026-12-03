@@ -1,4 +1,73 @@
 import type { Palette } from '../types';
 
-/** Tech pack palettes (ids prefixed 'tech-'). */
-export const techPalettes: Palette[] = [];
+/**
+ * Tech pack palettes (ids prefixed 'tech-').
+ * Every palette keeps ink/paper, muted/paper, primary/paper, onPrimary/primary and ink/paperAlt >= 4.5:1.
+ */
+export const techPalettes: Palette[] = [
+  {
+    id: 'tech-paper-cyan',
+    name: 'Paper & Cyan',
+    primary: '#0a5c75',
+    secondary: '#2a9bb8',
+    accent: '#14b8cf',
+    ink: '#12202b',
+    muted: '#475965',
+    paper: '#f5f9fb',
+    paperAlt: '#e1edf2',
+    onPrimary: '#f5f9fb',
+    isDark: false,
+  },
+  {
+    id: 'tech-pcb-green',
+    name: 'PCB Green',
+    primary: '#0d5c46',
+    secondary: '#2f9d78',
+    accent: '#c9a227',
+    ink: '#10241d',
+    muted: '#455f58',
+    paper: '#eef5ef',
+    paperAlt: '#d9eadf',
+    onPrimary: '#eef5ef',
+    isDark: false,
+  },
+  {
+    id: 'tech-violet-light',
+    name: 'Violet Compile',
+    primary: '#4b3bb0',
+    secondary: '#8a7be0',
+    accent: '#ff7a59',
+    ink: '#1b1838',
+    muted: '#555270',
+    paper: '#f8f7fd',
+    paperAlt: '#e8e6f8',
+    onPrimary: '#f8f7fd',
+    isDark: false,
+  },
+  {
+    id: 'tech-terminal-green',
+    name: 'Terminal Green',
+    primary: '#5ee38b',
+    secondary: '#2fa65e',
+    accent: '#f5c542',
+    ink: '#d9f2e1',
+    muted: '#8fb09a',
+    paper: '#0c1510',
+    paperAlt: '#15231a',
+    onPrimary: '#0c1510',
+    isDark: true,
+  },
+  {
+    id: 'tech-midnight-neon',
+    name: 'Midnight Neon',
+    primary: '#7fd1ff',
+    secondary: '#4f8cff',
+    accent: '#ff5fa2',
+    ink: '#e8f1fb',
+    muted: '#9db0c6',
+    paper: '#0f1626',
+    paperAlt: '#19233a',
+    onPrimary: '#0f1626',
+    isDark: true,
+  },
+];
