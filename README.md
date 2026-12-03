@@ -2,13 +2,13 @@
 
 Live: https://unicoverpage.vercel.app (older links uni-cover.vercel.app and cover-page-generator-blush.vercel.app still work)
 
-Create a print-ready A4 cover page for an assignment, report, lab report or thesis. Pick one of **44 designed layouts**, fill in your details with a live preview, and download a PDF or an image.
+Create a print-ready A4 cover page for an assignment, report, lab report or thesis. Pick one of **150 designed layouts**, fill in your details with a live preview, and download a PDF or an image.
 
 ![CoverCraft editor: form on the left, live preview in the centre, layouts and theme on the right](docs/screenshot.png)
 
 ## Features
 
-- **44 layouts in 5 categories**: Classic (11), Modern (11), Creative (10), Minimal (6) and Academic (6). Each layout is its own React component, not a recoloured template.
+- **150 layouts in 16 categories**: Classic (11), Modern (11), Creative (10), Minimal (6), Academic (6), Elegant (10), Bold (10), Geometric (10), Editorial (10), Nature (10), Tech (10), Heritage (10), Retro (9), Corporate (9), Playful (9) and Science (9). Each layout is its own React component, not a recoloured template.
 - **Layout gallery**: a compact grid in the sidebar for quick switching, plus a "Browse all layouts" dialog with large live thumbnails, category tabs with counts, search by name or tag, "New" badges, and **Surprise me** (random layout and palette).
 - **Colours and fonts**: switchable palettes and Google Fonts pairings for every layout, with one click back to the layout's default look.
 - **Live preview**: sticky, with Fit and 100% zoom. The preview, thumbnails and export all render the same fixed 794 x 1123 px A4 canvas.
@@ -49,7 +49,7 @@ src/
     app/                   # header, footer, brand mark, theme toggle, mobile shell
     cover-page/            # form sections, gallery, layout browser dialog, preview, download menu
     ui/                    # shadcn/ui primitives
-  layouts/                 # the 44 layouts, palettes, font pairs (see src/layouts/README.md)
+  layouts/                 # the 150 layouts, palettes, font pairs (see src/layouts/README.md)
   hooks/                   # state, autosave, export, media query
   lib/                     # export, persistence, surprise picker, date helpers
 scripts/                   # layout overflow check, share image generator
