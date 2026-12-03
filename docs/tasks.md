@@ -52,4 +52,4 @@ The owner granted full autonomy on 2026-12-02: "add as much as possible cover pa
 
 ## Round 3 (owner, 2026-12-03): "150 templates total... every template different... well organized, fine tuning... change the live link to unicoverpage.vercel.app (no hyphen)"
 - Continue Round 2 packs C12-C22 (96 layouts left after Nature). Batch 1: C12-C15, C17 in parallel worktrees. Batch 2: C18-C22.
-- Domain: try unicoverpage.vercel.app; otherwise a hyphen-free relative. Update C25 accordingly.
+- Domain: **unicoverpage.vercel.app** added to the Vercel project (verified, serving, 2026-12-03). Canonical/OG/README point to it. Older aliases still work.

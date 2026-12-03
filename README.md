@@ -1,6 +1,6 @@
 # CoverCraft - University Cover Page Generator
 
-Live: https://uni-cover.vercel.app (also https://cover-page-generator-blush.vercel.app)
+Live: https://unicoverpage.vercel.app (older links uni-cover.vercel.app and cover-page-generator-blush.vercel.app still work)
 
 Create a print-ready A4 cover page for an assignment, report, lab report or thesis. Pick one of **44 designed layouts**, fill in your details with a live preview, and download a PDF or an image.
 
