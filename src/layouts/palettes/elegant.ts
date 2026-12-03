@@ -1,4 +1,73 @@
 import type { Palette } from '../types';
 
-/** Elegant pack palettes (ids prefixed 'elegant-'). */
-export const elegantPalettes: Palette[] = [];
+/**
+ * Elegant pack palettes (ids prefixed 'elegant-').
+ * Every palette keeps ink/paper, muted/paper, primary/paper, onPrimary/primary and ink/paperAlt >= 4.5:1.
+ */
+export const elegantPalettes: Palette[] = [
+  {
+    id: 'elegant-ivory-gold',
+    name: 'Ivory & Antique Gold',
+    primary: '#5c4318',
+    secondary: '#8a6d2f',
+    accent: '#b8923c',
+    ink: '#2a2218',
+    muted: '#5f5444',
+    paper: '#fbf7ee',
+    paperAlt: '#f0e7d2',
+    onPrimary: '#fbf7ee',
+    isDark: false,
+  },
+  {
+    id: 'elegant-champagne-navy',
+    name: 'Champagne & Navy',
+    primary: '#1c2b4a',
+    secondary: '#4a5f8a',
+    accent: '#b8975a',
+    ink: '#1b2233',
+    muted: '#4f5a70',
+    paper: '#faf7f0',
+    paperAlt: '#e9e6dd',
+    onPrimary: '#faf7f0',
+    isDark: false,
+  },
+  {
+    id: 'elegant-burgundy-blush',
+    name: 'Burgundy & Blush',
+    primary: '#6d1f35',
+    secondary: '#a8566d',
+    accent: '#c09a5b',
+    ink: '#2b1a1f',
+    muted: '#66505a',
+    paper: '#fbf5f2',
+    paperAlt: '#f1e1e0',
+    onPrimary: '#fbf5f2',
+    isDark: false,
+  },
+  {
+    id: 'elegant-emerald-pearl',
+    name: 'Emerald & Pearl',
+    primary: '#1e4d43',
+    secondary: '#5f8f84',
+    accent: '#b79a58',
+    ink: '#1a2a26',
+    muted: '#4d605a',
+    paper: '#f6f6f0',
+    paperAlt: '#e2ebe6',
+    onPrimary: '#f6f6f0',
+    isDark: false,
+  },
+  {
+    id: 'elegant-noir-gold',
+    name: 'Noir & Gold',
+    primary: '#d8b868',
+    secondary: '#a58a4c',
+    accent: '#c9a85c',
+    ink: '#f3ede0',
+    muted: '#b9b09c',
+    paper: '#14120f',
+    paperAlt: '#242017',
+    onPrimary: '#14120f',
+    isDark: true,
+  },
+];
