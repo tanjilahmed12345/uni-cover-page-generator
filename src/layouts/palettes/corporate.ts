@@ -1,4 +1,73 @@
 import type { Palette } from '../types';
 
-/** Corporate pack palettes (ids prefixed 'corporate-'). */
-export const corporatePalettes: Palette[] = [];
+/**
+ * Corporate pack palettes (ids prefixed 'corporate-').
+ * Every palette keeps ink/paper, muted/paper, primary/paper, onPrimary/primary and ink/paperAlt >= 4.5:1.
+ */
+export const corporatePalettes: Palette[] = [
+  {
+    id: 'corporate-navy-steel',
+    name: 'Navy & Steel',
+    primary: '#1c3557',
+    secondary: '#4f7ca8',
+    accent: '#c79a3b',
+    ink: '#151d29',
+    muted: '#4a5565',
+    paper: '#fafbfc',
+    paperAlt: '#e8edf3',
+    onPrimary: '#fafbfc',
+    isDark: false,
+  },
+  {
+    id: 'corporate-graphite-teal',
+    name: 'Graphite & Teal',
+    primary: '#0f5a5e',
+    secondary: '#3e9aa0',
+    accent: '#e0a43c',
+    ink: '#161d1f',
+    muted: '#4b5759',
+    paper: '#f8faf9',
+    paperAlt: '#e3eeed',
+    onPrimary: '#f8faf9',
+    isDark: false,
+  },
+  {
+    id: 'corporate-burgundy-stone',
+    name: 'Burgundy & Stone',
+    primary: '#7b2335',
+    secondary: '#b0687a',
+    accent: '#b89a5e',
+    ink: '#261c1e',
+    muted: '#5f4f52',
+    paper: '#faf8f6',
+    paperAlt: '#efe7e4',
+    onPrimary: '#faf8f6',
+    isDark: false,
+  },
+  {
+    id: 'corporate-cobalt-mist',
+    name: 'Cobalt & Mist',
+    primary: '#1f4fa8',
+    secondary: '#6a93d6',
+    accent: '#f2a93b',
+    ink: '#141b2b',
+    muted: '#4b5670',
+    paper: '#f7f9fd',
+    paperAlt: '#e4ebf7',
+    onPrimary: '#f7f9fd',
+    isDark: false,
+  },
+  {
+    id: 'corporate-boardroom-night',
+    name: 'Boardroom Night',
+    primary: '#9fc2ea',
+    secondary: '#5b84b5',
+    accent: '#e0b45c',
+    ink: '#eaeff6',
+    muted: '#a3afc0',
+    paper: '#131b27',
+    paperAlt: '#1e2a3b',
+    onPrimary: '#131b27',
+    isDark: true,
+  },
+];
