@@ -1,4 +1,73 @@
 import type { Palette } from '../types';
 
-/** Editorial pack palettes (ids prefixed 'editorial-'). */
-export const editorialPalettes: Palette[] = [];
+/**
+ * Editorial pack palettes (ids prefixed 'editorial-').
+ * Every palette keeps ink/paper, muted/paper, primary/paper, onPrimary/primary and ink/paperAlt >= 4.5:1.
+ */
+export const editorialPalettes: Palette[] = [
+  {
+    id: 'editorial-newsprint',
+    name: 'Newsprint Red',
+    primary: '#b3261e',
+    secondary: '#1b1a17',
+    accent: '#d9402f',
+    ink: '#1b1a17',
+    muted: '#57524a',
+    paper: '#f5f1e8',
+    paperAlt: '#e9e2d1',
+    onPrimary: '#fbf8f0',
+    isDark: false,
+  },
+  {
+    id: 'editorial-ink-blue',
+    name: 'Ink Blue & Amber',
+    primary: '#1b2f5b',
+    secondary: '#5a74a8',
+    accent: '#e3a21a',
+    ink: '#14181f',
+    muted: '#4f5663',
+    paper: '#f6f5f0',
+    paperAlt: '#e4e8ef',
+    onPrimary: '#f6f5f0',
+    isDark: false,
+  },
+  {
+    id: 'editorial-rose',
+    name: 'Rose Gazette',
+    primary: '#8a1c3d',
+    secondary: '#d9776a',
+    accent: '#e8a33d',
+    ink: '#2a1a1e',
+    muted: '#66494f',
+    paper: '#fbf4f0',
+    paperAlt: '#f1dcd5',
+    onPrimary: '#fbf4f0',
+    isDark: false,
+  },
+  {
+    id: 'editorial-green',
+    name: 'Library Green',
+    primary: '#1d4a3b',
+    secondary: '#6a9a7f',
+    accent: '#c8a02a',
+    ink: '#1a221e',
+    muted: '#4e5a53',
+    paper: '#f5f3ea',
+    paperAlt: '#e3e8d8',
+    onPrimary: '#f5f3ea',
+    isDark: false,
+  },
+  {
+    id: 'editorial-noir',
+    name: 'Noir & Gold',
+    primary: '#f0c24b',
+    secondary: '#8aa0c4',
+    accent: '#e5533d',
+    ink: '#f2efe8',
+    muted: '#b0aca3',
+    paper: '#16161a',
+    paperAlt: '#25252b',
+    onPrimary: '#16161a',
+    isDark: true,
+  },
+];
