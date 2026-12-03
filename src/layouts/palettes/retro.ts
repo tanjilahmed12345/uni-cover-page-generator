@@ -1,4 +1,73 @@
 import type { Palette } from '../types';
 
-/** Retro pack palettes (ids prefixed 'retro-'). */
-export const retroPalettes: Palette[] = [];
+/**
+ * Retro pack palettes (ids prefixed 'retro-').
+ * Every palette keeps ink/paper, muted/paper, primary/paper, onPrimary/primary and ink/paperAlt >= 4.5:1.
+ */
+export const retroPalettes: Palette[] = [
+  {
+    id: 'retro-sunset',
+    name: '70s Sunset',
+    primary: '#8c3a1c',
+    secondary: '#e07a2f',
+    accent: '#e8a924',
+    ink: '#2f1d14',
+    muted: '#6b4a38',
+    paper: '#fbf1de',
+    paperAlt: '#f3dfb8',
+    onPrimary: '#fbf1de',
+    isDark: false,
+  },
+  {
+    id: 'retro-teal-mustard',
+    name: 'Avocado Teal & Mustard',
+    primary: '#1f5f66',
+    secondary: '#3c9a9a',
+    accent: '#e0a526',
+    ink: '#1b2a2b',
+    muted: '#4a5f5f',
+    paper: '#f7f0dc',
+    paperAlt: '#e8e4c9',
+    onPrimary: '#f7f0dc',
+    isDark: false,
+  },
+  {
+    id: 'retro-tomato-cream',
+    name: 'Tomato & Cream',
+    primary: '#b23a2a',
+    secondary: '#e9674a',
+    accent: '#f0b429',
+    ink: '#2b1a16',
+    muted: '#6a4a40',
+    paper: '#fbf3e4',
+    paperAlt: '#f1dcc0',
+    onPrimary: '#fbf3e4',
+    isDark: false,
+  },
+  {
+    id: 'retro-denim',
+    name: 'Denim & Newsprint',
+    primary: '#1f3a5f',
+    secondary: '#5b7aa6',
+    accent: '#d9602f',
+    ink: '#1b2433',
+    muted: '#4d5a70',
+    paper: '#f4efe4',
+    paperAlt: '#e4e0d0',
+    onPrimary: '#f4efe4',
+    isDark: false,
+  },
+  {
+    id: 'retro-arcade-night',
+    name: 'Arcade Night',
+    primary: '#f6a5c0',
+    secondary: '#6dd0d8',
+    accent: '#ffd166',
+    ink: '#f4efe6',
+    muted: '#b9b4d3',
+    paper: '#1c1a33',
+    paperAlt: '#2a2750',
+    onPrimary: '#1c1a33',
+    isDark: true,
+  },
+];
