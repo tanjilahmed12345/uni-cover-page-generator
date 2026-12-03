@@ -1,4 +1,73 @@
 import type { Palette } from '../types';
 
-/** Geometric pack palettes (ids prefixed 'geometric-'). */
-export const geometricPalettes: Palette[] = [];
+/**
+ * Geometric pack palettes (ids prefixed 'geometric-').
+ * Every palette keeps ink/paper, muted/paper, primary/paper, onPrimary/primary and ink/paperAlt >= 4.5:1.
+ */
+export const geometricPalettes: Palette[] = [
+  {
+    id: 'geometric-primary',
+    name: 'Bauhaus Primary',
+    primary: '#1c3f94',
+    secondary: '#d7352b',
+    accent: '#f4b400',
+    ink: '#151515',
+    muted: '#505050',
+    paper: '#f4efe3',
+    paperAlt: '#e8e1cf',
+    onPrimary: '#f4efe3',
+    isDark: false,
+  },
+  {
+    id: 'geometric-teal-coral',
+    name: 'Teal & Coral',
+    primary: '#0e5a62',
+    secondary: '#2b9a9a',
+    accent: '#ef6f5e',
+    ink: '#13272a',
+    muted: '#465c5f',
+    paper: '#f6f9f8',
+    paperAlt: '#e1eeec',
+    onPrimary: '#f6f9f8',
+    isDark: false,
+  },
+  {
+    id: 'geometric-indigo-mint',
+    name: 'Indigo & Mint',
+    primary: '#3a2f8c',
+    secondary: '#7566d9',
+    accent: '#37d0a8',
+    ink: '#1b1838',
+    muted: '#504c78',
+    paper: '#f6f5fc',
+    paperAlt: '#e6e3f7',
+    onPrimary: '#f6f5fc',
+    isDark: false,
+  },
+  {
+    id: 'geometric-graphite-amber',
+    name: 'Graphite & Amber',
+    primary: '#2a2e35',
+    secondary: '#707782',
+    accent: '#f2a516',
+    ink: '#16181c',
+    muted: '#555b64',
+    paper: '#f8f6f1',
+    paperAlt: '#ebe8df',
+    onPrimary: '#f8f6f1',
+    isDark: false,
+  },
+  {
+    id: 'geometric-night-grid',
+    name: 'Night Grid',
+    primary: '#8fb2ff',
+    secondary: '#4f74d1',
+    accent: '#ffb347',
+    ink: '#eef1fb',
+    muted: '#a9b2d0',
+    paper: '#131829',
+    paperAlt: '#1d2440',
+    onPrimary: '#10162a',
+    isDark: true,
+  },
+];
