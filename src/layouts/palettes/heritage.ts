@@ -1,4 +1,73 @@
 import type { Palette } from '../types';
 
-/** Heritage pack palettes (ids prefixed 'heritage-'). */
-export const heritagePalettes: Palette[] = [];
+/**
+ * Heritage pack palettes (ids prefixed 'heritage-').
+ * Every palette keeps ink/paper, muted/paper, primary/paper, onPrimary/primary and ink/paperAlt >= 4.5:1.
+ */
+export const heritagePalettes: Palette[] = [
+  {
+    id: 'heritage-terracotta',
+    name: 'Terracotta & Clay',
+    primary: '#8a3b1f',
+    secondary: '#c4673a',
+    accent: '#d9a23a',
+    ink: '#2a1a14',
+    muted: '#64483c',
+    paper: '#fbf3e6',
+    paperAlt: '#f0dcc2',
+    onPrimary: '#fbf3e6',
+    isDark: false,
+  },
+  {
+    id: 'heritage-indigo',
+    name: 'Jamdani Indigo',
+    primary: '#1f2f63',
+    secondary: '#4f6bb0',
+    accent: '#d6992a',
+    ink: '#141a2e',
+    muted: '#464e6c',
+    paper: '#f8f4ea',
+    paperAlt: '#e3e6f1',
+    onPrimary: '#f8f4ea',
+    isDark: false,
+  },
+  {
+    id: 'heritage-boishakh',
+    name: 'Boishakh Red',
+    primary: '#a3161f',
+    secondary: '#e39a1d',
+    accent: '#e8a825',
+    ink: '#2a1416',
+    muted: '#664447',
+    paper: '#fff9ee',
+    paperAlt: '#f8e4cf',
+    onPrimary: '#fff9ee',
+    isDark: false,
+  },
+  {
+    id: 'heritage-river',
+    name: 'River & Shapla',
+    primary: '#1d5a47',
+    secondary: '#3d907a',
+    accent: '#d9ad45',
+    ink: '#14261f',
+    muted: '#455a50',
+    paper: '#f6f4e8',
+    paperAlt: '#dcebdd',
+    onPrimary: '#f6f4e8',
+    isDark: false,
+  },
+  {
+    id: 'heritage-lamp-night',
+    name: 'Lamplit Night',
+    primary: '#f0c36a',
+    secondary: '#d9804e',
+    accent: '#e8a33d',
+    ink: '#f7ecd9',
+    muted: '#cfba9b',
+    paper: '#231612',
+    paperAlt: '#35221a',
+    onPrimary: '#231612',
+    isDark: true,
+  },
+];
